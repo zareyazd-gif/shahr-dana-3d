@@ -51,6 +51,10 @@ mt.register_chatcommand("dana", {
     end,
 })
 mt.register_on_player_receive_fields(function(player, form, fields)
+    if form == "" and fields.dana_practice then
+        draw(player)
+        return true
+    end
     if form == formname then return true end
     if form:sub(1, #formname + 1) ~= formname .. ":" then return false end
     local name = player:get_player_name()

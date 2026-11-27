@@ -1,0 +1,82 @@
+-- Shahr Dana educational pilot. Does not change Glitch mechanics.
+local mt = minetest
+local modpath = mt.get_modpath(mt.get_current_modname())
+local file = assert(io.open(modpath .. "/questions.json", "r"))
+local questions = assert(mt.parse_json(file:read("*a")))
+file:close()
+assert(type(questions) == "table" and #questions == 50)
+local seen = {}
+for _, q in ipairs(questions) do
+    assert(type(q.id) == "string" and not seen[q.id])
+    assert(type(q.options) == "table" and #q.options == 4)
+    assert(type(q.correct) == "number" and q.correct >= 1 and q.correct <= 4 and q.correct % 1 == 0)
+    seen[q.id] = true
+end
+local sessions = {}
+local formname = "dana_education:practice"
+local esc = mt.formspec_escape
+local function draw(player, message)
+    local name = player:get_player_name()
+    local meta = player:get_meta()
+    local i = meta:get_int("dana_education:next")
+    if i < 1 then i = 1 end
+    if i > #questions then
+        sessions[name] = nil
+        mt.show_formspec(name, formname,
+            "formspec_version[4]size[11,5]label[0.6,0.9;" .. esc("آفرین! تمرین مرحله اول تمام شد.") ..
+            "]label[0.6,2;" .. esc("امتیاز: " .. meta:get_int("dana_education:points")) ..
+            "]button_exit[3,3.3;5,1;close;بازگشت]")
+        return
+    end
+    local q = questions[i]
+    sessions[name] = i
+    local form = "formspec_version[4]size[12,9]label[0.5,0.5;" ..
+        esc("دانا | تمرین " .. i .. " / " .. #questions) ..
+        "]textarea[0.5,1.15;11,1.6;;;" .. esc(q.prompt) .. "]"
+    for j = 1, 4 do
+        form = form .. "button[" .. (0.65 + ((j-1)%2)*5.45) .. "," ..
+            (3 + math.floor((j-1)/2)*1.3) .. ";5.2,1.15;a" .. j .. ";" .. esc(tostring(q.options[j])) .. "]"
+    end
+    form = form .. "textarea[0.5,5.9;11,1.35;;;" .. esc(message or "") ..
+        "]button_exit[3.5,7.6;5,0.9;close;بازگشت]"
+    mt.show_formspec(name, formname, form)
+end
+mt.register_chatcommand("dana", {
+    description = "Open Dana math practice",
+    func = function(name)
+        local player = mt.get_player_by_name(name)
+        if not player then return false, "Player not available" end
+        draw(player)
+        return true
+    end,
+})
+mt.register_on_player_receive_fields(function(player, form, fields)
+    if form ~= formname then return false end
+    local name = player:get_player_name()
+    if fields.quit or fields.close then sessions[name] = nil; return true end
+    local i = sessions[name]
+    if not i or not questions[i] then return true end
+    local meta = player:get_meta()
+    local next_i = math.max(1, meta:get_int("dana_education:next"))
+    if i ~= next_i then sessions[name] = nil; return true end
+    local selected
+    for j = 1, 4 do
+        if fields["a" .. j] then
+            if selected then return true end
+            selected = j
+        end
+    end
+    if not selected then return true end
+    local q = questions[i]
+    if selected == q.correct then
+        meta:set_int("dana_education:next", i + 1)
+        meta:set_int("dana_education:points", meta:get_int("dana_education:points") + 1)
+        draw(player, "آفرین! " .. q.explanation)
+    else
+        draw(player, "دوباره امتحان کن. " .. q.explanation)
+    end
+    return true
+end)
+mt.register_on_leaveplayer(function(player)
+    sessions[player:get_player_name()] = nil
+end)

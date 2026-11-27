@@ -50,11 +50,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Android tools and gettext
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gettext
-          sdkmanager 'platforms;android-34' 'build-tools;35.0.0' 'ndk;29.0.14206865'
+          command -v sdkmanager
+          sdkmanager 'platforms;android-34' 'build-tools;35.0.0' 'ndk;29.0.14206865' 'cmake;3.22.1'
+          test -d "$ANDROID_HOME/ndk/29.0.14206865"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
       - name: Bundle original Glitch with the engine
         run: |
           python3 - <<'PY'

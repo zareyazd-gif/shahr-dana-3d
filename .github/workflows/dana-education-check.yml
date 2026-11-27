@@ -1,0 +1,67 @@
+name: Dana education pilot checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'education/**'
+      - '.github/workflows/dana-education-check.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 education/sync_bank.py --check
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson
+          luac5.1 -p education/mods/dana_education/init.lua
+      - name: Test question flow without modifying the game
+        run: |
+          lua5.1 - <<'LUA'
+          local dir = "education/mods/dana_education"
+          local cjson = require("cjson")
+          local f = assert(io.open(dir.."/questions.json"))
+          local q = cjson.decode(f:read("*a")); f:close()
+          local values = {}
+          local meta = {
+            get_int = function(_, k) return values[k] or 0 end,
+            set_int = function(_, k, v) values[k] = v end,
+          }
+          local player = {
+            get_player_name = function() return "pilot" end,
+            get_meta = function() return meta end,
+          }
+          local form, cmd, receive, leave
+          minetest = {
+            get_modpath = function() return dir end,
+            get_current_modname = function() return "dana_education" end,
+            parse_json = cjson.decode,
+            formspec_escape = function(s) return s end,
+            show_formspec = function(_, id, _) form = id end,
+            register_chatcommand = function(_, def) cmd = def.func end,
+            get_player_by_name = function() return player end,
+            register_on_player_receive_fields = function(cb) receive = cb end,
+            register_on_leaveplayer = function(cb) leave = cb end,
+          }
+          dofile(dir.."/init.lua")
+          assert(cmd("pilot"))
+          local first = form
+          local wrong = q[1].correct % 4 + 1
+          assert(receive(player, form, {["a"..wrong]=true}))
+          assert(meta:get_int("dana_education:points")==0)
+          for i=1,50 do
+            assert(receive(player, form, {["a"..q[i].correct]=true}))
+            assert(meta:get_int("dana_education:points")==i)
+            assert(meta:get_int("dana_education:next")==i+1)
+            if i==1 then
+              receive(player, first, {["a"..q[1].correct]=true})
+              assert(meta:get_int("dana_education:points")==1)
+              leave(player)
+              assert(cmd("pilot"))
+            end
+          end
+          print("PASS: wrong answer, correct answers, stale submissions, rejoin and 50-question completion")
+          LUA

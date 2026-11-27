@@ -1,0 +1,133 @@
+name: Glitch original Android proof
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/glitch-base-build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch original Glitch
+        run: |
+          set -euxo pipefail
+          mkdir -p proof
+          for attempt in 1 2 3; do
+            if git clone --depth 1 --recurse-submodules --shallow-submodules https://codeberg.org/Wuzzy/Glitch.git glitch; then break; fi
+            rm -rf glitch
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 5
+          done
+          test -f glitch/game.conf
+          test -d glitch/mods
+          git -C glitch rev-parse HEAD > proof/glitch-commit.txt
+          git -C glitch ls-files > proof/glitch-file-list.txt
+          tar --exclude=.git -czf proof/glitch-source.tar.gz -C glitch .
+          find glitch -type f \( -iname '*license*' -o -iname '*licence*' -o -iname '*copying*' -o -iname '*readme*' -o -iname '*credits*' \) ! -path '*/.git/*' > proof/license-file-list.txt
+          test -s proof/license-file-list.txt
+          tar -czf proof/glitch-license-files.tar.gz -T proof/license-file-list.txt
+      - name: Preserve original source and licensing evidence
+        uses: actions/upload-artifact@v5
+        with:
+          name: glitch-source-proof
+          path: proof/
+          retention-days: 3
+          if-no-files-found: error
+      - name: Fetch Luanti engine
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 --branch 5.15.2 --recurse-submodules --shallow-submodules https://github.com/luanti-org/luanti.git engine
+          git -C engine rev-parse HEAD > proof/luanti-commit.txt
+          git -C engine submodule status --recursive > proof/luanti-submodules.txt
+          mkdir -p engine/games/glitch
+          tar --exclude=.git --exclude=.gitignore --exclude=.gitattributes --exclude=.gitmodules --exclude=.github -C glitch -cf - . | tar -xf - -C engine/games/glitch
+          if grep -RIl --exclude-dir=.git '^version https://git-lfs.github.com/spec/v1$' engine/games/glitch | grep -q .; then echo "Unresolved LFS files"; exit 1; fi
+      - name: Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android tools and gettext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+          sdkmanager 'platforms;android-34' 'build-tools;35.0.0' 'ndk;29.0.14206865'
+      - name: Bundle original Glitch with the engine
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('engine/android/app/build.gradle')
+          s = p.read_text()
+          anchor = '\t\t// compile translations'
+          assert s.count(anchor) == 1, 'Unexpected upstream Gradle structure'
+          addition = '''\t\tcopy {
+          \t\t\tfrom "${projRoot}/games/glitch" into "${assetsFolder}/games/glitch"
+          \t\t}
+          
+          '''
+          p.write_text(s.replace(anchor, addition + anchor))
+          PY
+          git -C engine diff -- android/app/build.gradle > proof/engine-packaging.patch
+      - name: Build signed debug APKs
+        working-directory: engine/android
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon assembleDebug 2>&1 | tee "$GITHUB_WORKSPACE/proof/gradle-build.log"
+      - name: Verify ARM64 APK and embedded game files
+        run: |
+          set -euxo pipefail
+          apk=engine/android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk" > proof/apk-signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > proof/apk-badging.txt
+          python3 - "$apk" <<'PY'
+          import io, sys, zipfile, hashlib
+          from pathlib import Path
+          root = Path('engine/games/glitch')
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              assert any(n.startswith('lib/arm64-v8a/') and n.endswith('.so') for n in apk.namelist()), 'Missing ARM64 libraries'
+              with zipfile.ZipFile(io.BytesIO(apk.read('assets/assets.zip'))) as assets:
+                  names = set(assets.namelist())
+                  assert 'games/glitch/game.conf' in names
+                  count = 0
+                  for f in root.rglob('*'):
+                      if f.is_file():
+                          member = 'games/glitch/' + f.relative_to(root).as_posix()
+                          assert member in names, f'Missing {member}'
+                          assert hashlib.sha256(f.read_bytes()).digest() == hashlib.sha256(assets.read(member)).digest(), f'Modified {member}'
+                          count += 1
+                  assert count > 0
+                  Path('proof/embedded-game-verification.txt').write_text(f'{count} original staged game files verified byte-for-byte.\n')
+          PY
+          cp "$apk" proof/Glitch-original-arm64-debug.apk
+          (cd proof && sha256sum Glitch-original-arm64-debug.apk glitch-source.tar.gz > SHA256SUMS.txt)
+      - name: Preserve failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: glitch-failure-diagnostics
+          path: |
+            proof/gradle-build.log
+            proof/engine-packaging.patch
+            proof/*-commit.txt
+            proof/luanti-submodules.txt
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Save APK and source evidence
+        uses: actions/upload-artifact@v5
+        with:
+          name: glitch-base-proof
+          path: |
+            proof/Glitch-original-arm64-debug.apk
+            proof/apk-*.txt
+            proof/embedded-game-verification.txt
+            proof/engine-packaging.patch
+            proof/gradle-build.log
+            proof/SHA256SUMS.txt
+            proof/*-commit.txt
+            proof/luanti-submodules.txt
+          retention-days: 3
+          if-no-files-found: error

@@ -5,3 +5,9 @@
 - Next: inspect release build logs and artifacts; verify launcher, Persian glyph shaping, world creation/resume and gameplay on Android. Do not mark runtime acceptance based solely on CI.
 - Education: 50 pilot questions, not yet textbook-validated. Remaining: 1550 questions, textbook references, integration with game events, profiles, robot/audio, prayer/time controls, lands/stages, rewards and safe competitions.
 - Preserve original Glitch mechanics and licensing. No duplicate builds while active.
+
+## Batch development
+- Release candidate build 46130625244 and education checks 46130632300 completed successfully. Physical-device acceptance and production signing are still pending.
+- Added three independent local player slots to the launcher, optional local display names, separate Glitch worlds, persisted selected slot, and migration of a single existing Glitch world for slot one. Names are not used in world paths or sent to a server. No photos or parental controls yet.
+- Expanded launcher unit tests and added them to the lightweight CI checks. The new tests and actual Android behavior still need verification.
+- Batch policy: continue developing independent modules and run lightweight checks; build an APK only at an integration milestone or when an Android/runtime blocker requires it. Do not rebuild after every data or Lua edit.

@@ -18,6 +18,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson
           luac5.1 -p education/mods/dana_education/init.lua
+          luac5.1 -p education/launcher/tab_dana.lua
+          lua5.1 education/launcher/test_launcher.lua
       - name: Test question flow without modifying the game
         run: |
           lua5.1 - <<'LUA'

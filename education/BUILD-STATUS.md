@@ -15,3 +15,5 @@
 - Profile CI 46177903665 passed. Added standalone daily 40-minute budget arithmetic and boundary/reset tests to lightweight CI. Not yet wired to engine, persistent shared-device budget or prayer schedule; no runtime enforcement claimed.
 
 - Budget arithmetic CI 46256146528 passed. Added singleplayer per-world persistent 40-minute enforcement and mocked restart/shutdown test; device-wide cross-profile limit and prayer scheduling remain pending. New CI not yet verified. Removed fixed 50-question runtime assertion to permit future validated bank expansion. No APK rebuild requested.
+
+- CI 46269552780 passed persistent per-world budget checks. Added unique form-session tokens to reject stale answer submissions even when reopening the same question or retrying a wrong answer; expanded regression checks and removed fixed question-count loop in CI. New CI pending. No APK rebuild. Textbook bank, shared-device budget and game-event integration remain pending.

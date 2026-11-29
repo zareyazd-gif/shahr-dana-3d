@@ -56,7 +56,15 @@ jobs:
           local wrong = q[1].correct % 4 + 1
           assert(receive(player, form, {["a"..wrong]=true}))
           assert(meta:get_int("dana_education:points")==0)
-          for i=1,50 do
+          assert(form ~= first)
+          receive(player, first, {["a"..q[1].correct]=true})
+          assert(meta:get_int("dana_education:points")==0)
+          local before_reopen = form
+          assert(cmd("pilot"))
+          assert(form ~= before_reopen)
+          receive(player, before_reopen, {["a"..q[1].correct]=true})
+          assert(meta:get_int("dana_education:points")==0)
+          for i=1,#q do
             assert(receive(player, form, {["a"..q[i].correct]=true}))
             assert(meta:get_int("dana_education:points")==i)
             assert(meta:get_int("dana_education:next")==i+1)

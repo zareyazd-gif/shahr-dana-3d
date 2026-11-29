@@ -13,6 +13,7 @@ for _, q in ipairs(questions) do
     seen[q.id] = true
 end
 local sessions = {}
+local serial = 0
 local formname = "dana_education:practice"
 local esc = mt.formspec_escape
 local function draw(player, message)
@@ -29,7 +30,9 @@ local function draw(player, message)
         return
     end
     local q = questions[i]
-    sessions[name] = i
+    serial = serial + 1
+    local token = i .. ":" .. serial
+    sessions[name] = {index = i, token = token}
     local form = "formspec_version[4]size[12,9]label[0.5,0.5;" ..
         esc("دانا | تمرین " .. i .. " / " .. #questions) ..
         "]textarea[0.5,1.15;11,1.6;;;" .. esc(q.prompt) .. "]"
@@ -39,7 +42,7 @@ local function draw(player, message)
     end
     form = form .. "textarea[0.5,5.9;11,1.35;;;" .. esc(message or "") ..
         "]button_exit[3.5,7.6;5,0.9;close;بازگشت]"
-    mt.show_formspec(name, formname .. ":" .. i, form)
+    mt.show_formspec(name, formname .. ":" .. token, form)
 end
 mt.register_chatcommand("dana", {
     description = "Open Dana math practice",
@@ -58,9 +61,10 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     if form == formname then return true end
     if form:sub(1, #formname + 1) ~= formname .. ":" then return false end
     local name = player:get_player_name()
-    if form ~= formname .. ":" .. tostring(sessions[name]) then return true end
+    local session = sessions[name]
+    if not session or form ~= formname .. ":" .. session.token then return true end
     if fields.quit or fields.close then sessions[name] = nil; return true end
-    local i = sessions[name]
+    local i = session.index
     if not i or not questions[i] then return true end
     local meta = player:get_meta()
     local next_i = math.max(1, meta:get_int("dana_education:next"))

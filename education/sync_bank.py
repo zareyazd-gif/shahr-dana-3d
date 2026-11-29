@@ -45,7 +45,7 @@ def load(path, final=False):
         if final:
             require(all(r[k].strip() for k in SOURCE_FIELDS), "Missing source: " + ident)
             require(r["review_status"] == "verified", "Unreviewed source: " + ident)
-            require(re.fullmatch(r"https://(?:[a-zA-Z0-9-]+\\.)*chap\\.sch\\.ir(?:/[^\\s]*)?", r["source_url"]) is not None,
+            require(re.fullmatch(r"https://(?:[a-zA-Z0-9-]+\.)*chap\.sch\.ir(?:/[^\s]*)?", r["source_url"]) is not None,
                     "Expected official textbook URL: " + ident)
             require(r["page"].isdigit() and int(r["page"]) > 0, "Invalid page: " + ident)
             q.update(subject=subject, source={k: r[k] for k in SOURCE_FIELDS})

@@ -19,3 +19,5 @@
 - CI 46269552780 passed persistent per-world budget checks. Added unique form-session tokens to reject stale answer submissions even when reopening the same question or retrying a wrong answer; expanded regression checks and removed fixed question-count loop in CI. New CI pending. No APK rebuild. Textbook bank, shared-device budget and game-event integration remain pending.
 
 - CI 46275149455 passed stale-form regression checks. Generalized the bank validator for text and numeric options and all six subjects, with a separate final-bank structural gate for exact quotas and official source metadata. Existing pilot and runtime JSON remain unchanged. Added tests for pilot compatibility and rejection of unreviewed/incomplete final banks. New CI pending; no textbook verification or new questions claimed. Excel workbook and source review remain pending. No APK rebuild.
+
+- CI 46323749330 failed in test_bank.py: the raw URL regex contained doubled backslashes, rejecting a valid official-domain test URL. Corrected escaping and added rejection tests for lookalike domains, HTTP and whitespace. New CI pending; no source verification or APK rebuild claimed.

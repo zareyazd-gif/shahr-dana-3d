@@ -27,6 +27,17 @@ class BankTests(unittest.TestCase):
                 w.writerow(row)
             with self.assertRaisesRegex(ValueError, "subject counts"):
                 load(p, final=True)
+            for url in ("https://chap.sch.ir.evil.example/books/test",
+                        "https://evil.example/chap.sch.ir",
+                        "http://chap.sch.ir/books/test",
+                        "https://chap.sch.ir/books/white space"):
+                row["source_url"] = url
+                with p.open("w", encoding="utf-8", newline="") as f:
+                    w = csv.DictWriter(f, fieldnames=FIELDS + SOURCE_FIELDS)
+                    w.writeheader()
+                    w.writerow(row)
+                with self.assertRaisesRegex(ValueError, "official textbook URL"):
+                    load(p, final=True)
 
 if __name__ == "__main__":
     unittest.main()

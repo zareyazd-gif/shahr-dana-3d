@@ -11,3 +11,5 @@
 - Added three independent local player slots to the launcher, optional local display names, separate Glitch worlds, persisted selected slot, and migration of a single existing Glitch world for slot one. Names are not used in world paths or sent to a server. No photos or parental controls yet.
 - Expanded launcher unit tests and added them to the lightweight CI checks. The new tests and actual Android behavior still need verification.
 - Batch policy: continue developing independent modules and run lightweight checks; build an APK only at an integration milestone or when an Android/runtime blocker requires it. Do not rebuild after every data or Lua edit.
+
+- Profile CI 46177903665 passed. Added standalone daily 40-minute budget arithmetic and boundary/reset tests to lightweight CI. Not yet wired to engine, persistent shared-device budget or prayer schedule; no runtime enforcement claimed.

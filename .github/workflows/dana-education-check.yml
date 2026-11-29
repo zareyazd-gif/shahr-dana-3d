@@ -20,6 +20,7 @@ jobs:
           luac5.1 -p education/mods/dana_education/init.lua
           luac5.1 -p education/launcher/tab_dana.lua
           lua5.1 education/launcher/test_launcher.lua
+          lua5.1 education/test_budget.lua
       - name: Test question flow without modifying the game
         run: |
           lua5.1 - <<'LUA'

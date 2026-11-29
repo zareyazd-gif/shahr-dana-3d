@@ -14,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 education/sync_bank.py --check
+      - run: python3 education/test_bank.py
       - run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson

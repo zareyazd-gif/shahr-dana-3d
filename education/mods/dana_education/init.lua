@@ -4,7 +4,7 @@ local modpath = mt.get_modpath(mt.get_current_modname())
 local file = assert(io.open(modpath .. "/questions.json", "r"))
 local questions = assert(mt.parse_json(file:read("*a")))
 file:close()
-assert(type(questions) == "table" and #questions == 50)
+assert(type(questions) == "table" and #questions > 0)
 local seen = {}
 for _, q in ipairs(questions) do
     assert(type(q.id) == "string" and not seen[q.id])
@@ -86,3 +86,8 @@ end)
 mt.register_on_leaveplayer(function(player)
     sessions[player:get_player_name()] = nil
 end)
+
+-- Only enable the local budget on the real singleplayer engine.
+if mt.is_singleplayer and mt.is_singleplayer() then
+    assert(loadfile(modpath .. "/budget_runtime.lua"))(mt, dofile(modpath .. "/budget.lua"))
+end

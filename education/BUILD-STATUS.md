@@ -13,3 +13,5 @@
 - Batch policy: continue developing independent modules and run lightweight checks; build an APK only at an integration milestone or when an Android/runtime blocker requires it. Do not rebuild after every data or Lua edit.
 
 - Profile CI 46177903665 passed. Added standalone daily 40-minute budget arithmetic and boundary/reset tests to lightweight CI. Not yet wired to engine, persistent shared-device budget or prayer schedule; no runtime enforcement claimed.
+
+- Budget arithmetic CI 46256146528 passed. Added singleplayer per-world persistent 40-minute enforcement and mocked restart/shutdown test; device-wide cross-profile limit and prayer scheduling remain pending. New CI not yet verified. Removed fixed 50-question runtime assertion to permit future validated bank expansion. No APK rebuild requested.

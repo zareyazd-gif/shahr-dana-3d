@@ -110,7 +110,8 @@ jobs:
               assert(cmd("pilot"))
             end
           end
+          assert(body:find(q[#q].explanation, 1, true))
           assert(dana_education.get_progress(player).answered == #q)
           assert(dana_education.get_progress(player).points == #q)
-          print("PASS: wrong answer, correct answers, stale submissions, rejoin and 50-question completion")
+          print("PASS: wrong answer, correct answers, stale submissions, rejoin and bank completion")
           LUA

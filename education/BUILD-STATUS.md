@@ -37,3 +37,5 @@
 - CI 46360690560 passed respawn adapter regression. Changed incorrect-answer feedback to avoid revealing the solution before a successful retry; corrected completion wording for future bank expansion. Added feedback regression assertions. New CI pending; no APK rebuild. Textbook bank and actual Glitch event integration remain pending.
 
 - CI 46373342182 passed retry feedback checks. Added unique menu session tokens, invalidation on practice entry/close/leave, and stale menu regression checks. New CI pending; no APK rebuild. Textbook bank and Glitch treasure/gate adapters remain pending.
+
+- CI 46391752585 passed stale menu checks. Fixed completion screen dropping the final correct-answer explanation; added regression assertion and generalized test output. New CI pending. No APK rebuild; device acceptance and textbook bank remain pending.

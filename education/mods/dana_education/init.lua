@@ -26,9 +26,10 @@ local function draw(player, message)
     if i > #questions then
         sessions[name] = nil
         mt.show_formspec(name, formname,
-            "formspec_version[4]size[11,5]label[0.6,0.9;" .. esc("آفرین! تمرین‌های موجود تمام شد.") ..
+            "formspec_version[4]size[11,6.5]label[0.6,0.9;" .. esc("آفرین! تمرین‌های موجود تمام شد.") ..
             "]label[0.6,2;" .. esc("امتیاز: " .. meta:get_int("dana_education:points")) ..
-            "]button_exit[3,3.3;5,1;close;بازگشت]")
+            "]textarea[0.6,2.7;9.8,1.5;;;" .. esc(message or "") ..
+            "]button_exit[3,4.8;5,1;close;بازگشت]")
         return
     end
     local q = questions[i]

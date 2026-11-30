@@ -26,7 +26,7 @@ local function draw(player, message)
     if i > #questions then
         sessions[name] = nil
         mt.show_formspec(name, formname,
-            "formspec_version[4]size[11,5]label[0.6,0.9;" .. esc("آفرین! تمرین مرحله اول تمام شد.") ..
+            "formspec_version[4]size[11,5]label[0.6,0.9;" .. esc("آفرین! تمرین‌های موجود تمام شد.") ..
             "]label[0.6,2;" .. esc("امتیاز: " .. meta:get_int("dana_education:points")) ..
             "]button_exit[3,3.3;5,1;close;بازگشت]")
         return
@@ -121,7 +121,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         meta:set_int("dana_education:points", meta:get_int("dana_education:points") + 1)
         draw(player, "آفرین! " .. q.explanation)
     else
-        draw(player, "دوباره امتحان کن. " .. q.explanation)
+        draw(player, "دوباره امتحان کن. به گزینه‌ها دقت کن.")
     end
     return true
 end)

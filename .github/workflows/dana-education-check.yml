@@ -48,13 +48,13 @@ jobs:
             get_player_name = function() return "pilot" end,
             get_meta = function() return meta end,
           }
-          local form, cmd, receive, leave, respawn
+          local form, cmd, receive, leave, respawn, body
           minetest = {
             get_modpath = function() return dir end,
             get_current_modname = function() return "dana_education" end,
             parse_json = cjson.decode,
             formspec_escape = function(s) return s end,
-            show_formspec = function(_, id, _) form = id end,
+            show_formspec = function(_, id, content) form = id; body = content end,
             register_chatcommand = function(_, def) cmd = def.func end,
             get_player_by_name = function() return player end,
             register_on_player_receive_fields = function(cb) receive = cb end,
@@ -85,6 +85,8 @@ jobs:
           assert(receive(player, form, {["a"..wrong]=true}))
           assert(meta:get_int("dana_education:points")==0)
           assert(form ~= first)
+          assert(body:find("دوباره امتحان کن", 1, true))
+          assert(not body:find(q[1].explanation, 1, true))
           receive(player, first, {["a"..q[1].correct]=true})
           assert(meta:get_int("dana_education:points")==0)
           local before_reopen = form

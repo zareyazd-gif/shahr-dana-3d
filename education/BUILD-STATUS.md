@@ -31,3 +31,5 @@
 - CI 46343383269 passed local practice/progress API checks. Added Persian educational progress menu and start/back controls with a local API and regression test invalidating previous practice forms. Actual Glitch menu entry and Android rendering remain pending; new CI not yet verified. No APK rebuild.
 
 - CI 46353505510 passed educational menu regression checks. Connected the existing Glitch inventory practice button handler to the Persian progress menu instead of opening a question directly; added a regression check for the empty-form inventory event and start action. The existing release packaging already inserts this button. Android interaction remains unverified. New CI pending; no APK rebuild.
+
+- CI 46355422929 passed inventory-menu adapter checks. Added optional educational menu on standard Luanti respawn callback, returning false to preserve normal respawn; mocked regression verifies menu and return value. Glitch custom loss mechanics and actual Android display still need integration verification. New CI pending; no APK rebuild.

@@ -125,6 +125,13 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     end
     return true
 end)
+-- A loss opens optional educational recovery practice; original respawn remains untouched.
+if mt.register_on_respawnplayer then
+    mt.register_on_respawnplayer(function(player)
+        open_menu(player)
+        return false
+    end)
+end
 mt.register_on_leaveplayer(function(player)
     sessions[player:get_player_name()] = nil
 end)

@@ -48,7 +48,7 @@ jobs:
             get_player_name = function() return "pilot" end,
             get_meta = function() return meta end,
           }
-          local form, cmd, receive, leave
+          local form, cmd, receive, leave, respawn
           minetest = {
             get_modpath = function() return dir end,
             get_current_modname = function() return "dana_education" end,
@@ -59,8 +59,11 @@ jobs:
             get_player_by_name = function() return player end,
             register_on_player_receive_fields = function(cb) receive = cb end,
             register_on_leaveplayer = function(cb) leave = cb end,
+            register_on_respawnplayer = function(cb) respawn = cb end,
           }
           dofile(dir.."/init.lua")
+          assert(respawn(player) == false)
+          assert(form == "dana_education:menu")
           assert(cmd("pilot"))
           assert(dana_education.get_progress(player).answered == 0)
           assert(not dana_education.open_practice(nil))

@@ -25,3 +25,5 @@
 - CI 46325491953 passed corrected URL validation. Added XLSX export/import tooling, editable source metadata, subject and answer dropdowns, draft defaults, and round-trip/formula rejection tests. New CI pending. Workbook tooling does not validate textbook content or expand the 50-question pilot. No APK rebuild.
 
 - CI 46333871488 passed Excel round-trip and validation checks. Added CI export and downloadable artifact for the existing 50-question draft workbook; artifact generation awaits CI. No claim of textbook verification or final bank completion. No APK rebuild.
+
+- CI 46341601510 passed workbook export and existing regression checks. Added local practice-opening and read-only progress API for future Glitch event adapters, Persian command description and regression assertions. No upstream event integration claimed; new CI pending. No APK rebuild.

@@ -12,6 +12,8 @@ for _, q in ipairs(questions) do
     assert(type(q.correct) == "number" and q.correct >= 1 and q.correct <= 4 and q.correct % 1 == 0)
     seen[q.id] = true
 end
+-- Local integration API: callers may open practice without changing Glitch mechanics.
+-- Event hooks must be wired and verified separately against upstream Glitch.
 local sessions = {}
 local serial = 0
 local formname = "dana_education:practice"
@@ -44,13 +46,25 @@ local function draw(player, message)
         "]button_exit[3.5,7.6;5,0.9;close;بازگشت]"
     mt.show_formspec(name, formname .. ":" .. token, form)
 end
+local function open_practice(player)
+    if not player or not player.get_player_name then return false end
+    draw(player)
+    return true
+end
+dana_education = {
+    open_practice = open_practice,
+    get_progress = function(player)
+        local meta = player:get_meta()
+        return {answered = math.min(#questions, math.max(0, meta:get_int("dana_education:next") - 1)),
+                total = #questions, points = meta:get_int("dana_education:points")}
+    end,
+}
 mt.register_chatcommand("dana", {
-    description = "Open Dana math practice",
+    description = "تمرین آموزشی دانا",
     func = function(name)
         local player = mt.get_player_by_name(name)
         if not player then return false, "Player not available" end
-        draw(player)
-        return true
+        return open_practice(player)
     end,
 })
 mt.register_on_player_receive_fields(function(player, form, fields)

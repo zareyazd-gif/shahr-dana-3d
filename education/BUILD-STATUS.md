@@ -35,3 +35,5 @@
 - CI 46355422929 passed inventory-menu adapter checks. Added optional educational menu on standard Luanti respawn callback, returning false to preserve normal respawn; mocked regression verifies menu and return value. Glitch custom loss mechanics and actual Android display still need integration verification. New CI pending; no APK rebuild.
 
 - CI 46360690560 passed respawn adapter regression. Changed incorrect-answer feedback to avoid revealing the solution before a successful retry; corrected completion wording for future bank expansion. Added feedback regression assertions. New CI pending; no APK rebuild. Textbook bank and actual Glitch event integration remain pending.
+
+- CI 46373342182 passed retry feedback checks. Added unique menu session tokens, invalidation on practice entry/close/leave, and stale menu regression checks. New CI pending; no APK rebuild. Textbook bank and Glitch treasure/gate adapters remain pending.

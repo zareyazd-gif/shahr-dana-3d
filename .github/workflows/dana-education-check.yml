@@ -63,23 +63,28 @@ jobs:
           }
           dofile(dir.."/init.lua")
           assert(respawn(player) == false)
-          assert(form == "dana_education:menu")
+          assert(form:match("^dana_education:menu:"))
           assert(cmd("pilot"))
           assert(dana_education.get_progress(player).answered == 0)
           assert(not dana_education.open_practice(nil))
           assert(dana_education.open_practice(player))
           assert(not dana_education.open_menu(nil))
           assert(receive(player, "", {dana_practice=true}))
-          assert(form == "dana_education:menu")
+          assert(form:match("^dana_education:menu:"))
+          local stale_menu = form
+          assert(dana_education.open_menu(player))
+          local current_menu = form
+          assert(receive(player, stale_menu, {dana_start=true}))
+          assert(form == current_menu)
           assert(receive(player, form, {dana_start=true}))
-          assert(form ~= "dana_education:menu")
+          assert(not form:match("^dana_education:menu:"))
           local old_practice = form
           assert(dana_education.open_menu(player))
-          assert(form == "dana_education:menu")
+          assert(form:match("^dana_education:menu:"))
           receive(player, old_practice, {["a"..q[1].correct]=true})
           assert(dana_education.get_progress(player).points == 0)
           assert(receive(player, form, {dana_start=true}))
-          assert(form ~= "dana_education:menu")
+          assert(not form:match("^dana_education:menu:"))
           local first = form
           local wrong = q[1].correct % 4 + 1
           assert(receive(player, form, {["a"..wrong]=true}))

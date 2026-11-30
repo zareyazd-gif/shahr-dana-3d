@@ -48,6 +48,7 @@ local function draw(player, message)
 end
 local function open_practice(player)
     if not player or not player.get_player_name then return false end
+    if dana_education and dana_education.clear_menu then dana_education.clear_menu(player) end
     draw(player)
     return true
 end
@@ -62,11 +63,15 @@ dana_education = {
 -- Local educational menu, accessible without typing a chat command through
 -- future Glitch UI adapters. Does not replace upstream inventory.
 local menu_form = "dana_education:menu"
+local menu_sessions = {}
 local function open_menu(player)
     if not player or not player.get_player_name then return false end
     sessions[player:get_player_name()] = nil
     local progress = dana_education.get_progress(player)
-    mt.show_formspec(player:get_player_name(), menu_form,
+    serial = serial + 1
+    local name = player:get_player_name()
+    menu_sessions[name] = menu_form .. ":" .. serial
+    mt.show_formspec(name, menu_sessions[name],
         "formspec_version[4]size[10,7]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
         "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
         "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
@@ -75,6 +80,7 @@ local function open_menu(player)
     return true
 end
 dana_education.open_menu = open_menu
+dana_education.clear_menu = function(player) menu_sessions[player:get_player_name()] = nil end
 mt.register_chatcommand("dana_menu", {
     description = "منوی آموزشی دانا",
     func = function(name) return open_menu(mt.get_player_by_name(name)) end,
@@ -88,8 +94,11 @@ mt.register_chatcommand("dana", {
     end,
 })
 mt.register_on_player_receive_fields(function(player, form, fields)
-    if form == menu_form then
-        if not fields.quit and not fields.close and fields.dana_start then open_practice(player) end
+    if form == menu_form or form:sub(1, #menu_form + 1) == menu_form .. ":" then
+        local name = player:get_player_name()
+        if menu_sessions[name] ~= form then return true end
+        if fields.quit or fields.close then menu_sessions[name] = nil
+        elseif fields.dana_start then open_practice(player) end
         return true
     end
     if form == "" and fields.dana_practice then
@@ -134,6 +143,7 @@ if mt.register_on_respawnplayer then
 end
 mt.register_on_leaveplayer(function(player)
     sessions[player:get_player_name()] = nil
+    menu_sessions[player:get_player_name()] = nil
 end)
 
 -- Only enable the local budget on the real singleplayer engine.

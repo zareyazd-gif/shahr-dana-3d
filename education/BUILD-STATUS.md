@@ -23,3 +23,5 @@
 - CI 46323749330 failed in test_bank.py: the raw URL regex contained doubled backslashes, rejecting a valid official-domain test URL. Corrected escaping and added rejection tests for lookalike domains, HTTP and whitespace. New CI pending; no source verification or APK rebuild claimed.
 
 - CI 46325491953 passed corrected URL validation. Added XLSX export/import tooling, editable source metadata, subject and answer dropdowns, draft defaults, and round-trip/formula rejection tests. New CI pending. Workbook tooling does not validate textbook content or expand the 50-question pilot. No APK rebuild.
+
+- CI 46333871488 passed Excel round-trip and validation checks. Added CI export and downloadable artifact for the existing 50-question draft workbook; artifact generation awaits CI. No claim of textbook verification or final bank completion. No APK rebuild.

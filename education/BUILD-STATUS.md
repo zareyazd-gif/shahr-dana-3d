@@ -27,3 +27,5 @@
 - CI 46333871488 passed Excel round-trip and validation checks. Added CI export and downloadable artifact for the existing 50-question draft workbook; artifact generation awaits CI. No claim of textbook verification or final bank completion. No APK rebuild.
 
 - CI 46341601510 passed workbook export and existing regression checks. Added local practice-opening and read-only progress API for future Glitch event adapters, Persian command description and regression assertions. No upstream event integration claimed; new CI pending. No APK rebuild.
+
+- CI 46343383269 passed local practice/progress API checks. Added Persian educational progress menu and start/back controls with a local API and regression test invalidating previous practice forms. Actual Glitch menu entry and Android rendering remain pending; new CI not yet verified. No APK rebuild.

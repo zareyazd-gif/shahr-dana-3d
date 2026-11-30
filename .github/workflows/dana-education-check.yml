@@ -65,6 +65,14 @@ jobs:
           assert(dana_education.get_progress(player).answered == 0)
           assert(not dana_education.open_practice(nil))
           assert(dana_education.open_practice(player))
+          assert(not dana_education.open_menu(nil))
+          local old_practice = form
+          assert(dana_education.open_menu(player))
+          assert(form == "dana_education:menu")
+          receive(player, old_practice, {["a"..q[1].correct]=true})
+          assert(dana_education.get_progress(player).points == 0)
+          assert(receive(player, form, {dana_start=true}))
+          assert(form ~= "dana_education:menu")
           local first = form
           local wrong = q[1].correct % 4 + 1
           assert(receive(player, form, {["a"..wrong]=true}))

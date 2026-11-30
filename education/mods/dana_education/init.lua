@@ -59,6 +59,26 @@ dana_education = {
                 total = #questions, points = meta:get_int("dana_education:points")}
     end,
 }
+-- Local educational menu, accessible without typing a chat command through
+-- future Glitch UI adapters. Does not replace upstream inventory.
+local menu_form = "dana_education:menu"
+local function open_menu(player)
+    if not player or not player.get_player_name then return false end
+    sessions[player:get_player_name()] = nil
+    local progress = dana_education.get_progress(player)
+    mt.show_formspec(player:get_player_name(), menu_form,
+        "formspec_version[4]size[10,7]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
+        "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
+        "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
+        "]button[1,3;8,1;dana_start;شروع یا ادامه تمرین]" ..
+        "button_exit[1,4.6;8,1;close;بازگشت]")
+    return true
+end
+dana_education.open_menu = open_menu
+mt.register_chatcommand("dana_menu", {
+    description = "منوی آموزشی دانا",
+    func = function(name) return open_menu(mt.get_player_by_name(name)) end,
+})
 mt.register_chatcommand("dana", {
     description = "تمرین آموزشی دانا",
     func = function(name)
@@ -68,6 +88,10 @@ mt.register_chatcommand("dana", {
     end,
 })
 mt.register_on_player_receive_fields(function(player, form, fields)
+    if form == menu_form then
+        if not fields.quit and not fields.close and fields.dana_start then open_practice(player) end
+        return true
+    end
     if form == "" and fields.dana_practice then
         draw(player)
         return true

@@ -21,3 +21,5 @@
 - CI 46275149455 passed stale-form regression checks. Generalized the bank validator for text and numeric options and all six subjects, with a separate final-bank structural gate for exact quotas and official source metadata. Existing pilot and runtime JSON remain unchanged. Added tests for pilot compatibility and rejection of unreviewed/incomplete final banks. New CI pending; no textbook verification or new questions claimed. Excel workbook and source review remain pending. No APK rebuild.
 
 - CI 46323749330 failed in test_bank.py: the raw URL regex contained doubled backslashes, rejecting a valid official-domain test URL. Corrected escaping and added rejection tests for lookalike domains, HTTP and whitespace. New CI pending; no source verification or APK rebuild claimed.
+
+- CI 46325491953 passed corrected URL validation. Added XLSX export/import tooling, editable source metadata, subject and answer dropdowns, draft defaults, and round-trip/formula rejection tests. New CI pending. Workbook tooling does not validate textbook content or expand the 50-question pilot. No APK rebuild.

@@ -66,6 +66,10 @@ jobs:
           assert(not dana_education.open_practice(nil))
           assert(dana_education.open_practice(player))
           assert(not dana_education.open_menu(nil))
+          assert(receive(player, "", {dana_practice=true}))
+          assert(form == "dana_education:menu")
+          assert(receive(player, form, {dana_start=true}))
+          assert(form ~= "dana_education:menu")
           local old_practice = form
           assert(dana_education.open_menu(player))
           assert(form == "dana_education:menu")

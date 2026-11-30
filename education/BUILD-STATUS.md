@@ -29,3 +29,5 @@
 - CI 46341601510 passed workbook export and existing regression checks. Added local practice-opening and read-only progress API for future Glitch event adapters, Persian command description and regression assertions. No upstream event integration claimed; new CI pending. No APK rebuild.
 
 - CI 46343383269 passed local practice/progress API checks. Added Persian educational progress menu and start/back controls with a local API and regression test invalidating previous practice forms. Actual Glitch menu entry and Android rendering remain pending; new CI not yet verified. No APK rebuild.
+
+- CI 46353505510 passed educational menu regression checks. Connected the existing Glitch inventory practice button handler to the Persian progress menu instead of opening a question directly; added a regression check for the empty-form inventory event and start action. The existing release packaging already inserts this button. Android interaction remains unverified. New CI pending; no APK rebuild.

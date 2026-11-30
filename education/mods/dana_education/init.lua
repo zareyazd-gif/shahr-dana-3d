@@ -93,7 +93,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         return true
     end
     if form == "" and fields.dana_practice then
-        draw(player)
+        open_menu(player)
         return true
     end
     if form == formname then return true end

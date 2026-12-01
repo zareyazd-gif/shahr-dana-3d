@@ -118,3 +118,33 @@ local closed=forms.a
 assert(receive(a,closed,{dana_guide_back=true}))
 assert(forms.a==closed)
 print("PASS: offline Persian guide, progress context, stale form rejection and back navigation")
+
+-- Private challenge: retries teach, only first attempts count, no ordinary points.
+assert(api.open_menu(b))
+assert(receive(b,forms.b,{dana_round=true}))
+local rfirst=forms.b
+assert(bodies.b:find("چالش شخصی",1,true))
+assert(receive(b,rfirst,{["a"..(q[1].correct%4+1)]=true}))
+assert(receive(b,rfirst,{["a"..q[1].correct]=true}))
+for i=1,5 do
+    assert(receive(b,forms.b,{["a"..q[i].correct]=true}))
+end
+assert(api.get_personal_best(b)==4)
+assert(api.get_personal_best(a)==0)
+assert(api.get_progress(b).points==0)
+assert(api.get_stage_progress(b).completed==0)
+assert(bodies.b:find("بهترین رکورد شخصی",1,true))
+assert(api.open_round(b))
+assert(bodies.b:find(q[6].prompt,1,true))
+local cancelled_round=forms.b
+receive(b,cancelled_round,{quit=true})
+assert(receive(b,cancelled_round,{["a"..q[6].correct]=true}))
+assert(api.get_personal_best(b)==4)
+assert(api.open_round(b))
+for i=6,10 do
+    assert(receive(b,forms.b,{["a"..q[i].correct]=true}))
+end
+assert(api.get_personal_best(b)==5)
+assert(api.get_progress(b).points==0)
+assert(not api.open_event(b,"round","fake"))
+print("PASS: private untimed challenge, first-attempt scoring, rotation, cancellation, profile isolation")

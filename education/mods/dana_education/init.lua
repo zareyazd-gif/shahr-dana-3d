@@ -16,7 +16,7 @@ end
 -- Event hooks must be wired and verified separately against upstream Glitch.
 local sessions = {}
 local challenges = {}
-local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", stage = "مرحله آموزشی"}
+local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", stage = "مرحله آموزشی", round = "چالش شخصی"}
 local lands = {"شمارش", "الگوها", "شکل‌ها", "واژه‌ها", "طبیعت", "دوستی", "روشنایی", "دانایی"}
 local stage_count = #lands * 4
 local function reward_key(kind, id)
@@ -48,7 +48,7 @@ local function draw(player, message)
     local token = i .. ":" .. serial
     sessions[name] = {index = i, token = token}
     local form = "formspec_version[4]size[12,9]label[0.5,0.5;" ..
-        esc((challenges[name] and event_titles[challenges[name].kind] or "دانا | تمرین") .. " " .. i .. " / " .. #questions) ..
+        esc(challenge and challenge.kind == "round" and ("چالش شخصی | " .. challenge.step .. " / " .. math.min(5,#questions)) or ((challenge and event_titles[challenge.kind] or "دانا | تمرین") .. " " .. i .. " / " .. #questions)) ..
         "]textarea[0.5,1.15;11,1.6;;;" .. esc(q.prompt) .. "]"
     for j = 1, 4 do
         form = form .. "button[" .. (0.65 + ((j-1)%2)*5.45) .. "," ..
@@ -80,7 +80,7 @@ function dana_education.has_event_reward(player, kind, id)
 end
 function dana_education.open_event(player, kind, id)
     local key = reward_key(kind, id)
-    if not key or kind == "stage" or not player or not player.get_player_name then return false, "invalid" end
+    if not key or kind == "stage" or kind == "round" or not player or not player.get_player_name then return false, "invalid" end
     if dana_education.has_event_reward(player, kind, id) then return false, "already_awarded" end
     if math.max(1, player:get_meta():get_int("dana_education:next")) > #questions then return false, "bank_complete" end
     local name = player:get_player_name()
@@ -113,6 +113,21 @@ function dana_education.open_next_stage(player)
     draw(player)
     return true
 end
+-- Untimed private practice challenge; no public ranking, prizes of monetary value,
+-- personal data sharing, or changes to ordinary progress.
+local round_length = math.min(5, #questions)
+function dana_education.get_personal_best(player)
+    return math.max(0, math.min(round_length, player:get_meta():get_int("dana_education:round_best")))
+end
+function dana_education.open_round(player)
+    if not player or not player.get_player_name then return false end
+    local name=player:get_player_name()
+    if dana_education.clear_menu then dana_education.clear_menu(player) end
+    local offset=math.max(0, player:get_meta():get_int("dana_education:round_offset")) % #questions
+    challenges[name]={kind="round", index=offset+1, offset=offset, step=1, score=0, retried=false}
+    draw(player)
+    return true
+end
 -- Local educational menu, accessible without typing a chat command through
 -- future Glitch UI adapters. Does not replace upstream inventory.
 local menu_form = "dana_education:menu"
@@ -127,7 +142,7 @@ local function open_menu(player)
     local name = player:get_player_name()
     menu_sessions[name] = menu_form .. ":" .. serial
     mt.show_formspec(name, menu_sessions[name],
-        "formspec_version[4]size[10,9.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
+        "formspec_version[4]size[10,10.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
         "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
         "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
         "]button[1,2.9;8,0.8;dana_start;شروع یا ادامه تمرین]" ..
@@ -136,7 +151,8 @@ local function open_menu(player)
             "label[1,4.7;همه مراحل آموزشی کامل شد]") ..
         "button[1,5.5;8,0.8;dana_guide;روبات راهنمای دانا]" ..
         (mt.settings and "button[1,6.55;8,0.8;dana_reminders;تنظیم یادآوری نماز]" or "") ..
-        "button_exit[1,7.65;8,0.8;close;بازگشت]")
+        "button[1,7.6;8,0.8;dana_round;چالش شخصی پنج سؤال]" ..
+        "button_exit[1,8.65;8,0.8;close;بازگشت]")
     return true
 end
 -- Offline, deterministic guidance. No recording, network, or unlicensed audio.
@@ -222,7 +238,8 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         elseif fields.dana_start then open_practice(player)
         elseif fields.dana_stage then dana_education.open_next_stage(player)
         elseif fields.dana_guide then open_guide(player)
-        elseif fields.dana_reminders then open_reminders(player) end
+        elseif fields.dana_reminders then open_reminders(player)
+        elseif fields.dana_round then dana_education.open_round(player) end
         return true
     end
     if form == "" and fields.dana_practice then
@@ -250,6 +267,33 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     end
     if not selected then return true end
     local q = questions[i]
+    if active and active.kind == "round" then
+        if selected ~= q.correct then
+            active.retried=true
+            draw(player,"دوباره امتحان کن. به گزینه‌ها دقت کن.")
+            return true
+        end
+        if not active.retried then active.score=active.score+1 end
+        if active.step < round_length then
+            active.step=active.step+1
+            active.index=(active.offset+active.step-1)%#questions+1
+            active.retried=false
+            draw(player,"آفرین! " .. q.explanation)
+        else
+            local best=math.max(dana_education.get_personal_best(player),active.score)
+            meta:set_int("dana_education:round_best",best)
+            meta:set_int("dana_education:round_offset",(active.offset+round_length)%#questions)
+            sessions[name]=nil
+            challenges[name]=nil
+            mt.show_formspec(name,formname,
+                "formspec_version[4]size[11,7]label[0.6,0.8;آفرین! چالش تمام شد.]" ..
+                "label[0.6,1.65;" .. esc("پاسخ درست در تلاش اول: " .. active.score .. " از " .. round_length) .. "]" ..
+                "label[0.6,2.4;" .. esc("بهترین رکورد شخصی: " .. best .. " از " .. round_length) .. "]" ..
+                "textarea[0.6,3;9.8,1.7;;;" .. esc(q.explanation) .. "]" ..
+                "button_exit[3,5.2;5,0.9;close;بازگشت]")
+        end
+        return true
+    end
     if selected == q.correct then
         local challenge = challenges[name]
         if not challenge or challenge.kind ~= "stage" then

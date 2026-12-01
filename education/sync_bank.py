@@ -58,11 +58,52 @@ def load(path, final=False):
                     ["شمارش", "جمع", "تفریق", "مقایسه", "الگو"]), "Pilot topic mismatch")
     return bank
 
+def preserve_progress_order(bank, previous):
+    """Retain the question-ID sequence of an already installed bank.
+
+    Existing profiles store the next question as an index, so inserting or
+    dropping a question before that index would corrupt their progress.
+    Edits must retain the ID of the same learning exercise.
+    """
+    by_id = {q["id"]: q for q in bank}
+    require(len(by_id) == len(bank), "Duplicate new bank IDs")
+    old_ids = [q["id"] for q in previous]
+    require(len(set(old_ids)) == len(old_ids), "Duplicate installed bank IDs")
+    missing = [ident for ident in old_ids if ident not in by_id]
+    require(not missing, "Installed question IDs missing: " + ", ".join(missing))
+    existing = set(old_ids)
+    return [by_id[ident] for ident in old_ids] + [q for q in bank if q["id"] not in existing]
+
+
+def prepare_reviewed_runtime(source, previous_path, output):
+    """Prepare a separate candidate, never overwrite the shipped bank.
+
+    Structural checks do not independently establish textbook accuracy.
+    """
+    bank = load(source, final=True)
+    previous = json.loads(previous_path.read_text(encoding="utf-8"))
+    require(isinstance(previous, list) and bool(previous), "Invalid installed bank")
+    ordered = preserve_progress_order(bank, previous)
+    with output.open("x", encoding="utf-8") as f:
+        f.write(json.dumps(ordered, ensure_ascii=False, indent=2) + "\n")
+    return ordered
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--final-bank", type=Path)
+    parser.add_argument("--prepare-runtime", type=Path,
+                        help="Write a separate final-bank candidate; never overwrite")
+    parser.add_argument("--previous-runtime", type=Path,
+                        default=ROOT / "mods/dana_education/questions.json")
     args = parser.parse_args()
+    if args.prepare_runtime:
+        if not args.final_bank or args.check:
+            parser.error("--prepare-runtime requires --final-bank and cannot be combined with --check")
+        ordered = prepare_reviewed_runtime(args.final_bank, args.previous_runtime, args.prepare_runtime)
+        print(f"Prepared {len(ordered)} questions; installed progress order preserved. Review sources before release.")
+        return
     bank = load(args.final_bank or ROOT / "bank/grade2-stage01.csv", final=bool(args.final_bank))
     if args.final_bank:
         print(f"{len(bank)} rows passed structural checks; source accuracy requires human/content review.")

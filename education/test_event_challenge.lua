@@ -94,3 +94,27 @@ assert(api.get_progress(a).points==3)
 assert(api.open_menu(a))
 assert(bodies.a:find("همه مراحل آموزشی کامل شد",1,true))
 print("PASS: 32 sequential educational stages, 8 groups, persistence, no duplicate points")
+
+-- Guide is a local read-only menu; stale forms and forged actions cannot earn progress.
+assert(api.open_menu(b))
+local before_guide=forms.b
+assert(receive(b,before_guide,{dana_guide=true}))
+local guide=forms.b
+assert(bodies.b:find("روبات راهنمای دانا",1,true))
+assert(bodies.b:find("مرحله بعدی 1",1,true))
+assert(receive(b,before_guide,{dana_stage=true}))
+assert(forms.b==guide)
+assert(receive(b,guide,{dana_stage=true}))
+assert(forms.b==guide)
+assert(api.get_stage_progress(b).completed==0)
+assert(receive(b,guide,{dana_guide_back=true}))
+assert(forms.b~=guide)
+assert(receive(b,guide,{dana_guide_back=true}))
+assert(api.get_progress(b).points==0)
+assert(api.open_guide(a))
+assert(bodies.a:find("همه تمرین‌ها و مراحل موجود را تمام کرده‌ای",1,true))
+leave(a)
+local closed=forms.a
+assert(receive(a,closed,{dana_guide_back=true}))
+assert(forms.a==closed)
+print("PASS: offline Persian guide, progress context, stale form rejection and back navigation")

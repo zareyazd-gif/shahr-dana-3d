@@ -126,16 +126,48 @@ local function open_menu(player)
     local name = player:get_player_name()
     menu_sessions[name] = menu_form .. ":" .. serial
     mt.show_formspec(name, menu_sessions[name],
-        "formspec_version[4]size[10,7]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
+        "formspec_version[4]size[10,8.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
         "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
         "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
         "]button[1,2.9;8,0.8;dana_start;شروع یا ادامه تمرین]" ..
         "label[0.6,4; " .. esc("مرحله آموزشی: " .. stages.completed .. " از " .. stages.total) .. "]" ..
         (stages.next_stage and "button[1,4.4;8,0.8;dana_stage;ادامه مرحله آموزشی]" or
             "label[1,4.7;همه مراحل آموزشی کامل شد]") ..
-        "button_exit[1,5.6;8,0.8;close;بازگشت]")
+        "button[1,5.5;8,0.8;dana_guide;روبات راهنمای دانا]" ..
+        "button_exit[1,6.65;8,0.8;close;بازگشت]")
     return true
 end
+-- Offline, deterministic guidance. No recording, network, or unlicensed audio.
+local function open_guide(player)
+    if not player or not player.get_player_name then return false end
+    local name = player:get_player_name()
+    sessions[name] = nil
+    challenges[name] = nil
+    local p = dana_education.get_progress(player)
+    local s = dana_education.get_stage_progress(player)
+    local message
+    if s.next_stage then
+        message = "تا اینجا " .. s.completed .. " مرحله را گذرانده‌ای. مرحله بعدی " ..
+            s.next_stage .. " است. از منوی آموزش، ادامه مرحله آموزشی را بزن."
+    elseif p.answered < p.total then
+        message = "آفرین! همه مراحل آموزشی را گذرانده‌ای. می‌توانی تمرین درس‌ها را ادامه بدهی."
+    else
+        message = "آفرین! همه تمرین‌ها و مراحل موجود را تمام کرده‌ای. وقت استراحت و بازی‌های دیگر است."
+    end
+    serial = serial + 1
+    menu_sessions[name] = menu_form .. ":guide:" .. serial
+    mt.show_formspec(name, menu_sessions[name],
+        "formspec_version[4]size[11,8]label[0.6,0.6;روبات راهنمای دانا]" ..
+        "box[0.6,1.3;9.8,0.8;#25495F]" ..
+        "label[0.85,1.7;سلام دوست دانا!]" ..
+        "textarea[0.6,2.4;9.8,2;;; " .. esc(message) .. "]" ..
+        "textarea[0.6,4.55;9.8,1.55;;;" ..
+            esc("سؤال را با دقت بخوان. اگر پاسخ درست نبود، دوباره تلاش کن. برای برگشت به بازی، دکمه بازگشت را بزن.") .. "]" ..
+        "button[1,6.5;4.3,0.9;dana_guide_back;منوی آموزش]" ..
+        "button_exit[5.7,6.5;4.3,0.9;close;بازگشت به بازی]")
+    return true
+end
+dana_education.open_guide = open_guide
 dana_education.open_menu = open_menu
 dana_education.clear_menu = function(player) menu_sessions[player:get_player_name()] = nil end
 mt.register_chatcommand("dana_menu", {
@@ -155,8 +187,11 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         local name = player:get_player_name()
         if menu_sessions[name] ~= form then return true end
         if fields.quit or fields.close then menu_sessions[name] = nil
+        elseif form:sub(1, #menu_form + 7) == menu_form .. ":guide:" then
+            if fields.dana_guide_back then open_menu(player) end
         elseif fields.dana_start then open_practice(player)
-        elseif fields.dana_stage then dana_education.open_next_stage(player) end
+        elseif fields.dana_stage then dana_education.open_next_stage(player)
+        elseif fields.dana_guide then open_guide(player) end
         return true
     end
     if form == "" and fields.dana_practice then

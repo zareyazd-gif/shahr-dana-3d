@@ -1,0 +1,33 @@
+name: Dana upstream integration audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dana-upstream-audit.yml'
+      - 'education/audit_glitch.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact upstream game without building Android
+        run: |
+          set -euo pipefail
+          git init upstream
+          git -C upstream remote add origin https://codeberg.org/Wuzzy/Glitch.git
+          git -C upstream fetch --depth 1 origin aac3f400c1d855ba7f13e9ceca59eb71a9baa49d
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = aac3f400c1d855ba7f13e9ceca59eb71a9baa49d
+          test -f upstream/game.conf
+      - name: Locate actual map, collectible and loss integration points
+        run: |
+          python3 education/audit_glitch.py upstream | tee upstream-audit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dana-upstream-audit
+          path: upstream-audit.txt
+          if-no-files-found: error
+          retention-days: 7

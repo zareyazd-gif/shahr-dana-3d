@@ -10,7 +10,7 @@ class DraftTests(unittest.TestCase):
     def test_inventory_and_workbook(self):
         paths = sorted((ROOT / "bank").glob("grade2-*.csv"))
         rows, counts = collect(paths)
-        self.assertGreaterEqual(counts["ریاضی"], 130)
+        self.assertGreaterEqual(counts["ریاضی"], 178)
         self.assertGreaterEqual(counts["علوم"], 52)
         self.assertGreaterEqual(counts["فارسی"], 30)
         self.assertGreaterEqual(counts["املا"], 30)

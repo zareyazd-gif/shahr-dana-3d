@@ -30,6 +30,19 @@ def apply(root):
     for rel, anchor, replacement in changes:
         path = root / rel
         text = path.read_text(encoding="utf-8")
+        # The remove/end pair occurs in other entity handlers as well.
+        # Restrict the treasure anchor to the audited collection function.
+        if rel == "mods/glitch_entities/level.lua":
+            start = "local collect_electron = function(player, entity)\n"
+            if text.count(start) != 1:
+                raise ValueError("Unexpected collect_electron declaration")
+            pos = text.index(start)
+            end = text.index("\nend", pos) + len("\nend")
+            section = text[pos:end]
+            if section.count(anchor) != 1 or "Optional Dana event;" in text:
+                raise ValueError("Unexpected collect_electron body")
+            planned.append((path, text[:pos] + section.replace(anchor,replacement,1) + text[end:]))
+            continue
         if "Optional Dana event;" in text or text.count(anchor) != 1:
             raise ValueError(f"Unexpected or already patched upstream structure: {rel}")
         planned.append((path, text.replace(anchor,replacement,1)))

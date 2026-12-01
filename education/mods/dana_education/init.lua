@@ -128,6 +128,22 @@ function dana_education.open_round(player)
     draw(player)
     return true
 end
+-- Milestone badges are derived from existing local progress. No extra points,
+-- new personal data, random rewards, expiration, or duplicate claims.
+function dana_education.get_badges(player)
+    local p=dana_education.get_progress(player)
+    local s=dana_education.get_stage_progress(player)
+    local b=dana_education.get_personal_best(player)
+    return {
+        {id="practice10", title="گام اول", goal="ده پاسخ درست", earned=p.answered>=10},
+        {id="practice25", title="دانش‌دوست", goal="بیست‌وپنج پاسخ درست", earned=p.answered>=25},
+        {id="practice50", title="ستاره دانایی", goal="پنجاه پاسخ درست", earned=p.answered>=50},
+        {id="stage4", title="کاشف کوچک", goal="چهار مرحله آموزشی", earned=s.completed>=4},
+        {id="stage16", title="ماجراجوی دانا", goal="شانزده مرحله آموزشی", earned=s.completed>=16},
+        {id="stage32", title="قهرمان یادگیری", goal="سی‌ودو مرحله آموزشی", earned=s.completed>=32},
+        {id="round5", title="تمرکز و دقت", goal="پنج پاسخ درست در تلاش اول چالش", earned=round_length==5 and b>=5},
+    }
+end
 -- Local educational menu, accessible without typing a chat command through
 -- future Glitch UI adapters. Does not replace upstream inventory.
 local menu_form = "dana_education:menu"
@@ -151,7 +167,8 @@ local function open_menu(player)
             "label[1,4.7;همه مراحل آموزشی کامل شد]") ..
         "button[1,5.5;8,0.8;dana_guide;روبات راهنمای دانا]" ..
         (mt.settings and "button[1,6.55;8,0.8;dana_reminders;تنظیم یادآوری نماز]" or "") ..
-        "button[1,7.6;8,0.8;dana_round;چالش شخصی پنج سؤال]" ..
+        "button[1,7.6;3.85,0.8;dana_round;چالش پنج سؤال]" ..
+        "button[5.15,7.6;3.85,0.8;dana_badges;نشان‌های من]" ..
         "button_exit[1,8.65;8,0.8;close;بازگشت]")
     return true
 end
@@ -203,6 +220,30 @@ local function open_reminders(player, message)
         "button[5.7,4.8;4.5,0.9;dana_reminder_back;بازگشت]")
     return true
 end
+local function open_badges(player)
+    if not player or not player.get_player_name then return false end
+    local name=player:get_player_name()
+    sessions[name]=nil
+    challenges[name]=nil
+    serial=serial+1
+    menu_sessions[name]=menu_form..":badges:"..serial
+    local badges=dana_education.get_badges(player)
+    local earned=0
+    local form="formspec_version[4]size[12,11]label[0.6,0.55;نشان‌های دانایی]"
+    for i,b in ipairs(badges) do
+        if b.earned then earned=earned+1 end
+        local y=1.65+(i-1)*1.03
+        form=form.."box[0.6,"..y..";10.8,0.93;"..(b.earned and "#285D46" or "#344554").."]"..
+            "label[0.85,"..(y+0.22)..";"..esc(b.title.." | "..(b.earned and "دریافت شد" or "هدف بعدی")).."]"..
+            "label[0.85,"..(y+0.65)..";"..esc(b.goal).."]"
+    end
+    form=form.."label[0.6,1.05;"..esc("نشان‌های دریافت‌شده: "..earned.." از "..#badges).."]"..
+        "button[1,9.3;4.7,0.9;dana_badges_back;منوی آموزش]"..
+        "button_exit[6.1,9.3;4.9,0.9;close;بازگشت به بازی]"
+    mt.show_formspec(name,menu_sessions[name],form)
+    return true
+end
+dana_education.open_badges = open_badges
 dana_education.open_guide = open_guide
 dana_education.open_menu = open_menu
 dana_education.clear_menu = function(player) menu_sessions[player:get_player_name()] = nil end
@@ -223,6 +264,8 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         local name = player:get_player_name()
         if menu_sessions[name] ~= form then return true end
         if fields.quit or fields.close then menu_sessions[name] = nil
+        elseif form:sub(1, #menu_form + 8) == menu_form .. ":badges:" then
+            if fields.dana_badges_back then open_menu(player) end
         elseif form:sub(1, #menu_form + 11) == menu_form .. ":reminders:" then
             if fields.dana_reminder_back then open_menu(player)
             elseif fields.dana_reminder_save then
@@ -239,7 +282,8 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         elseif fields.dana_stage then dana_education.open_next_stage(player)
         elseif fields.dana_guide then open_guide(player)
         elseif fields.dana_reminders then open_reminders(player)
-        elseif fields.dana_round then dana_education.open_round(player) end
+        elseif fields.dana_round then dana_education.open_round(player)
+        elseif fields.dana_badges then open_badges(player) end
         return true
     end
     if form == "" and fields.dana_practice then

@@ -148,3 +148,39 @@ assert(api.get_personal_best(b)==5)
 assert(api.get_progress(b).points==0)
 assert(not api.open_event(b,"round","fake"))
 print("PASS: private untimed challenge, first-attempt scoring, rotation, cancellation, profile isolation")
+
+-- Milestone badges use local progress and have no claim or spend operation.
+local function badge_count(p)
+    local seen,n={},0
+    for _,badge in ipairs(api.get_badges(p)) do
+        assert(not seen[badge.id])
+        seen[badge.id]=true
+        if badge.earned then n=n+1 end
+    end
+    return n
+end
+assert(badge_count(a)==6) -- fifty answers and all thirty-two stages
+assert(badge_count(b)==1) -- personal best only
+local c=make_player("c")
+assert(badge_count(c)==0)
+assert(api.open_menu(b))
+local before_badges=forms.b
+assert(receive(b,before_badges,{dana_badges=true}))
+local badge_form=forms.b
+assert(bodies.b:find("نشان‌های دانایی",1,true))
+assert(bodies.b:find("تمرکز و دقت",1,true))
+assert(receive(b,before_badges,{dana_round=true}))
+assert(forms.b==badge_form)
+assert(receive(b,badge_form,{dana_round=true}))
+assert(forms.b==badge_form)
+assert(receive(b,badge_form,{dana_badges_back=true}))
+assert(forms.b~=badge_form)
+assert(api.get_progress(b).points==0)
+assert(badge_count(b)==1)
+assert(api.open_badges(c))
+leave(c)
+local stale_badges=forms.c
+assert(receive(c,stale_badges,{dana_badges_back=true}))
+assert(forms.c==stale_badges)
+assert(badge_count(c)==0)
+print("PASS: seven deterministic local milestones, read-only awards, private progress and safe navigation")

@@ -23,12 +23,14 @@ def collect(paths):
                     raise ValueError(f"Duplicate or empty ID: {ident}")
                 if row["grade"] != "2" or subject not in TARGETS:
                     raise ValueError(f"Invalid grade or subject: {ident}")
-                key = (subject, " ".join(row["prompt"].split()))
-                if not key[1] or key in prompts:
-                    raise ValueError(f"Duplicate or empty prompt: {ident}")
                 opts = [row[f"option_{i}"] for i in range(1, 5)]
                 if not all(opts) or len(set(opts)) != 4 or row["correct_index"] not in ("1", "2", "3", "4"):
                     raise ValueError(f"Invalid answers: {ident}")
+                # Comparison drills can share a stem while using different numbers.
+                # Match the runtime validator: reordering options cannot hide duplicates.
+                key = (subject, " ".join(row["prompt"].split()), tuple(sorted(opts)))
+                if not key[1] or key in prompts:
+                    raise ValueError(f"Duplicate or empty question: {ident}")
                 if not row["topic"] or not row["explanation"]:
                     raise ValueError(f"Missing learning content: {ident}")
                 if row["review_status"] not in ("draft", "verified"):

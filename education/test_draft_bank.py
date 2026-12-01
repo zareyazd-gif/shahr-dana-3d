@@ -22,6 +22,30 @@ class DraftTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 assemble(paths, out, book)
 
+    def test_same_stem_different_options_and_reordered_duplicate(self):
+        path = ROOT / "bank/grade2-stage01.csv"
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            fields = reader.fieldnames
+            drills = [r for r in reader if r["id"] in ("M2-031", "M2-033")]
+        self.assertEqual(len(drills), 2)
+        self.assertEqual(drills[0]["prompt"], drills[1]["prompt"])
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)/"comparison.csv"
+            def write(rows):
+                with p.open("w", encoding="utf-8", newline="") as f:
+                    writer = csv.DictWriter(f, fieldnames=fields)
+                    writer.writeheader()
+                    writer.writerows(rows)
+            write(drills)
+            self.assertEqual(len(collect([p])[0]), 2)
+            clone = dict(drills[0], id="new-id")
+            clone["option_1"], clone["option_3"] = clone["option_3"], clone["option_1"]
+            clone["correct_index"] = "1"
+            write(drills + [clone])
+            with self.assertRaisesRegex(ValueError, "Duplicate or empty question"):
+                collect([p])
+
     def test_duplicate_rejected(self):
         path = ROOT / "bank/grade2-stage01.csv"
         with self.assertRaisesRegex(ValueError, "Duplicate"):

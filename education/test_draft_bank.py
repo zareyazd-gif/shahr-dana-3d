@@ -12,6 +12,8 @@ class DraftTests(unittest.TestCase):
         rows, counts = collect(paths)
         self.assertGreaterEqual(counts["ریاضی"], 130)
         self.assertGreaterEqual(counts["علوم"], 52)
+        self.assertGreaterEqual(counts["فارسی"], 30)
+        self.assertGreaterEqual(counts["املا"], 30)
         self.assertEqual(len(rows), sum(counts.values()))
         with tempfile.TemporaryDirectory() as d:
             out, book, restored = [Path(d)/x for x in ("all.csv", "all.xlsx", "restored.csv")]

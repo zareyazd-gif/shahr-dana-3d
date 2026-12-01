@@ -55,7 +55,13 @@ mt.register_globalstep(function(dt)
         read_shared(today)
         pending = 1
     end
+    local previous = state.day == today and state.used or 0
     if budget.advance(state,today,dt) then stop(); return end
+    if previous < budget.limit / 2 and state.used >= budget.limit / 2 and mt.chat_send_player then
+        for _,p in ipairs(mt.get_connected_players()) do
+            mt.chat_send_player(p:get_player_name(), "نیمی از زمان بازی امروز گذشت. چند دقیقه به چشم‌هایت استراحت بده.")
+        end
+    end
     pending = pending + math.max(0,dt)
     -- Avoid writing to flash on every rendered frame. Normal shutdown saves
     -- the exact elapsed value; abrupt termination may lose under one second.

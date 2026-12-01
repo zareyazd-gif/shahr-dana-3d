@@ -26,6 +26,7 @@ end
 local serial = 0
 local formname = "dana_education:practice"
 local esc = mt.formspec_escape
+local reminders = dofile(modpath .. "/prayer_reminder.lua")
 local function draw(player, message)
     local name = player:get_player_name()
     local meta = player:get_meta()
@@ -126,7 +127,7 @@ local function open_menu(player)
     local name = player:get_player_name()
     menu_sessions[name] = menu_form .. ":" .. serial
     mt.show_formspec(name, menu_sessions[name],
-        "formspec_version[4]size[10,8.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
+        "formspec_version[4]size[10,9.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
         "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
         "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
         "]button[1,2.9;8,0.8;dana_start;شروع یا ادامه تمرین]" ..
@@ -134,7 +135,8 @@ local function open_menu(player)
         (stages.next_stage and "button[1,4.4;8,0.8;dana_stage;ادامه مرحله آموزشی]" or
             "label[1,4.7;همه مراحل آموزشی کامل شد]") ..
         "button[1,5.5;8,0.8;dana_guide;روبات راهنمای دانا]" ..
-        "button_exit[1,6.65;8,0.8;close;بازگشت]")
+        (mt.settings and "button[1,6.55;8,0.8;dana_reminders;تنظیم یادآوری نماز]" or "") ..
+        "button_exit[1,7.65;8,0.8;close;بازگشت]")
     return true
 end
 -- Offline, deterministic guidance. No recording, network, or unlicensed audio.
@@ -167,6 +169,24 @@ local function open_guide(player)
         "button_exit[5.7,6.5;4.3,0.9;close;بازگشت به بازی]")
     return true
 end
+local function open_reminders(player, message)
+    if not mt.settings then return false end
+    local name=player:get_player_name()
+    sessions[name]=nil
+    challenges[name]=nil
+    serial=serial+1
+    menu_sessions[name]=menu_form..":reminders:"..serial
+    mt.show_formspec(name,menu_sessions[name],
+        "formspec_version[4]size[11,7]label[0.6,0.6;یادآوری نماز]" ..
+        "textarea[0.6,1.3;9.8,1.7;;;" .. esc("با کمک بزرگ‌تر، ساعت‌های محلی یادآوری را وارد کن. این ساعت‌ها اوقات شرعی محاسبه‌شده نیستند. حداکثر پنج ساعت، با ویرگول انگلیسی جدا شوند.") .. "]" ..
+        "field[0.8,3.55;9.4,0.9;dana_times;مانند 12:30,18:15;" ..
+            esc(mt.settings:get("dana_prayer_times") or "") .. "]" ..
+        "field_close_on_enter[dana_times;false]" ..
+        "label[0.8,4.05;" .. esc(message or "برای خاموش کردن، کادر را خالی ذخیره کن.") .. "]" ..
+        "button[0.8,4.8;4.5,0.9;dana_reminder_save;ذخیره]" ..
+        "button[5.7,4.8;4.5,0.9;dana_reminder_back;بازگشت]")
+    return true
+end
 dana_education.open_guide = open_guide
 dana_education.open_menu = open_menu
 dana_education.clear_menu = function(player) menu_sessions[player:get_player_name()] = nil end
@@ -187,11 +207,22 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         local name = player:get_player_name()
         if menu_sessions[name] ~= form then return true end
         if fields.quit or fields.close then menu_sessions[name] = nil
+        elseif form:sub(1, #menu_form + 11) == menu_form .. ":reminders:" then
+            if fields.dana_reminder_back then open_menu(player)
+            elseif fields.dana_reminder_save then
+                local times, normalized=reminders.parse(fields.dana_times)
+                if not times then open_reminders(player,"ساعت نامعتبر است؛ دوباره بررسی کن.")
+                else
+                    mt.settings:set("dana_prayer_times",normalized)
+                    open_reminders(player,"یادآوری ذخیره شد.")
+                end
+            end
         elseif form:sub(1, #menu_form + 7) == menu_form .. ":guide:" then
             if fields.dana_guide_back then open_menu(player) end
         elseif fields.dana_start then open_practice(player)
         elseif fields.dana_stage then dana_education.open_next_stage(player)
-        elseif fields.dana_guide then open_guide(player) end
+        elseif fields.dana_guide then open_guide(player)
+        elseif fields.dana_reminders then open_reminders(player) end
         return true
     end
     if form == "" and fields.dana_practice then
@@ -258,4 +289,5 @@ end)
 -- Only enable the local budget on the real singleplayer engine.
 if mt.is_singleplayer and mt.is_singleplayer() then
     assert(loadfile(modpath .. "/budget_runtime.lua"))(mt, dofile(modpath .. "/budget.lua"))
+    if mt.settings and mt.chat_send_player then reminders.install(mt) end
 end

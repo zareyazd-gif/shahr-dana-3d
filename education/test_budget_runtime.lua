@@ -68,3 +68,14 @@ assert(shared_stops==2)
 io.open=real_open
 real_remove(shared)
 print("PASS: shared device budget across two worlds, restart, and throttled writes")
+
+-- Nonblocking rest reminder fires once when crossing the midpoint.
+local notifications=0
+data={}
+mt.get_connected_players=function()return {{get_player_name=function()return "child" end}}end
+mt.chat_send_player=function(name,msg)assert(name=="child" and msg:find("استراحت",1,true));notifications=notifications+1 end
+boot()
+step(1199);assert(notifications==0)
+step(1);step(1);assert(notifications==1)
+shutdown();boot();step(1);assert(notifications==1)
+print("PASS: rest reminder at the daily midpoint without duplicate messages")

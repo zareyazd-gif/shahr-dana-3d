@@ -42,6 +42,7 @@ jobs:
           lua5.1 education/launcher/test_launcher.lua
           lua5.1 education/test_budget.lua
           lua5.1 education/test_budget_runtime.lua
+          lua5.1 education/test_prayer_reminder.lua
           lua5.1 education/test_event_challenge.lua
       - name: Test question flow without modifying the game
         run: |

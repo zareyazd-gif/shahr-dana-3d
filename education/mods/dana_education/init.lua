@@ -15,6 +15,12 @@ end
 -- Local integration API: callers may open practice without changing Glitch mechanics.
 -- Event hooks must be wired and verified separately against upstream Glitch.
 local sessions = {}
+local challenges = {}
+local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی"}
+local function reward_key(kind, id)
+    if not event_titles[kind] or type(id) ~= "string" or #id > 80 or not id:match("^[a-zA-Z0-9_%-]+$") then return nil end
+    return "dana_education:reward:" .. kind .. ":" .. id
+end
 local serial = 0
 local formname = "dana_education:practice"
 local esc = mt.formspec_escape
@@ -37,7 +43,7 @@ local function draw(player, message)
     local token = i .. ":" .. serial
     sessions[name] = {index = i, token = token}
     local form = "formspec_version[4]size[12,9]label[0.5,0.5;" ..
-        esc("دانا | تمرین " .. i .. " / " .. #questions) ..
+        esc((challenges[name] and event_titles[challenges[name].kind] or "دانا | تمرین") .. " " .. i .. " / " .. #questions) ..
         "]textarea[0.5,1.15;11,1.6;;;" .. esc(q.prompt) .. "]"
     for j = 1, 4 do
         form = form .. "button[" .. (0.65 + ((j-1)%2)*5.45) .. "," ..
@@ -50,6 +56,7 @@ end
 local function open_practice(player)
     if not player or not player.get_player_name then return false end
     if dana_education and dana_education.clear_menu then dana_education.clear_menu(player) end
+    challenges[player:get_player_name()] = nil
     draw(player)
     return true
 end
@@ -61,6 +68,22 @@ dana_education = {
                 total = #questions, points = meta:get_int("dana_education:points")}
     end,
 }
+-- Event adapters can query a local one-time award without changing upstream mechanics.
+function dana_education.has_event_reward(player, kind, id)
+    local key = reward_key(kind, id)
+    return key ~= nil and player ~= nil and player:get_meta():get_int(key) == 1
+end
+function dana_education.open_event(player, kind, id)
+    local key = reward_key(kind, id)
+    if not key or not player or not player.get_player_name then return false, "invalid" end
+    if dana_education.has_event_reward(player, kind, id) then return false, "already_awarded" end
+    if math.max(1, player:get_meta():get_int("dana_education:next")) > #questions then return false, "bank_complete" end
+    local name = player:get_player_name()
+    if dana_education.clear_menu then dana_education.clear_menu(player) end
+    challenges[name] = {kind = kind, key = key}
+    draw(player)
+    return true
+end
 -- Local educational menu, accessible without typing a chat command through
 -- future Glitch UI adapters. Does not replace upstream inventory.
 local menu_form = "dana_education:menu"
@@ -68,6 +91,7 @@ local menu_sessions = {}
 local function open_menu(player)
     if not player or not player.get_player_name then return false end
     sessions[player:get_player_name()] = nil
+    challenges[player:get_player_name()] = nil
     local progress = dana_education.get_progress(player)
     serial = serial + 1
     local name = player:get_player_name()
@@ -111,12 +135,12 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     local name = player:get_player_name()
     local session = sessions[name]
     if not session or form ~= formname .. ":" .. session.token then return true end
-    if fields.quit or fields.close then sessions[name] = nil; return true end
+    if fields.quit or fields.close then sessions[name] = nil; challenges[name] = nil; return true end
     local i = session.index
     if not i or not questions[i] then return true end
     local meta = player:get_meta()
     local next_i = math.max(1, meta:get_int("dana_education:next"))
-    if i ~= next_i then sessions[name] = nil; return true end
+    if i ~= next_i then sessions[name] = nil; challenges[name] = nil; return true end
     local selected
     for j = 1, 4 do
         if fields["a" .. j] then
@@ -129,7 +153,19 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     if selected == q.correct then
         meta:set_int("dana_education:next", i + 1)
         meta:set_int("dana_education:points", meta:get_int("dana_education:points") + 1)
-        draw(player, "آفرین! " .. q.explanation)
+        local challenge = challenges[name]
+        if challenge then
+            -- Mark a reward once per event and per local player/world.
+            meta:set_int(challenge.key, 1)
+            challenges[name] = nil
+            sessions[name] = nil
+            mt.show_formspec(name, formname,
+                "formspec_version[4]size[11,6.5]label[0.6,0.9;" .. esc("آفرین! نشان دانایی به دست آوردی.") ..
+                "]textarea[0.6,2;9.8,2;;;" .. esc(q.explanation) ..
+                "]button_exit[3,4.8;5,1;close;بازگشت]")
+        else
+            draw(player, "آفرین! " .. q.explanation)
+        end
     else
         draw(player, "دوباره امتحان کن. به گزینه‌ها دقت کن.")
     end
@@ -145,6 +181,7 @@ end
 mt.register_on_leaveplayer(function(player)
     sessions[player:get_player_name()] = nil
     menu_sessions[player:get_player_name()] = nil
+    challenges[player:get_player_name()] = nil
 end)
 
 -- Only enable the local budget on the real singleplayer engine.

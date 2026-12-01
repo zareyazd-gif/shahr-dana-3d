@@ -16,7 +16,9 @@ end
 -- Event hooks must be wired and verified separately against upstream Glitch.
 local sessions = {}
 local challenges = {}
-local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی"}
+local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", stage = "مرحله آموزشی"}
+local lands = {"شمارش", "الگوها", "شکل‌ها", "واژه‌ها", "طبیعت", "دوستی", "روشنایی", "دانایی"}
+local stage_count = #lands * 4
 local function reward_key(kind, id)
     if not event_titles[kind] or type(id) ~= "string" or #id > 80 or not id:match("^[a-zA-Z0-9_%-]+$") then return nil end
     return "dana_education:reward:" .. kind .. ":" .. id
@@ -27,10 +29,12 @@ local esc = mt.formspec_escape
 local function draw(player, message)
     local name = player:get_player_name()
     local meta = player:get_meta()
-    local i = meta:get_int("dana_education:next")
+    local challenge = challenges[name]
+    local i = challenge and challenge.index or meta:get_int("dana_education:next")
     if i < 1 then i = 1 end
     if i > #questions then
         sessions[name] = nil
+        challenges[name] = nil
         mt.show_formspec(name, formname,
             "formspec_version[4]size[11,6.5]label[0.6,0.9;" .. esc("آفرین! تمرین‌های موجود تمام شد.") ..
             "]label[0.6,2;" .. esc("امتیاز: " .. meta:get_int("dana_education:points")) ..
@@ -75,12 +79,36 @@ function dana_education.has_event_reward(player, kind, id)
 end
 function dana_education.open_event(player, kind, id)
     local key = reward_key(kind, id)
-    if not key or not player or not player.get_player_name then return false, "invalid" end
+    if not key or kind == "stage" or not player or not player.get_player_name then return false, "invalid" end
     if dana_education.has_event_reward(player, kind, id) then return false, "already_awarded" end
     if math.max(1, player:get_meta():get_int("dana_education:next")) > #questions then return false, "bank_complete" end
     local name = player:get_player_name()
     if dana_education.clear_menu then dana_education.clear_menu(player) end
     challenges[name] = {kind = kind, key = key}
+    draw(player)
+    return true
+end
+-- Educational overlay only: these are not original Glitch sectors or map coordinates.
+-- Stage questions reuse the installed pilot until a verified curriculum is shipped.
+-- Ordinary practice progress is independent, so completing it cannot block stages.
+function dana_education.get_stage_progress(player)
+    local completed = 0
+    while completed < stage_count and dana_education.has_event_reward(player, "stage", tostring(completed + 1)) do
+        completed = completed + 1
+    end
+    local next_stage = completed < stage_count and completed + 1 or nil
+    return {completed = completed, total = stage_count, next_stage = next_stage,
+        land = next_stage and math.floor((next_stage - 1) / 4) + 1 or #lands,
+        land_name = lands[next_stage and math.floor((next_stage - 1) / 4) + 1 or #lands]}
+end
+function dana_education.open_next_stage(player)
+    if not player or not player.get_player_name then return false, "invalid" end
+    local p = dana_education.get_stage_progress(player)
+    if not p.next_stage then return false, "complete" end
+    local name = player:get_player_name()
+    if dana_education.clear_menu then dana_education.clear_menu(player) end
+    challenges[name] = {kind = "stage", key = reward_key("stage", tostring(p.next_stage)),
+        index = (p.next_stage - 1) % #questions + 1}
     draw(player)
     return true
 end
@@ -93,6 +121,7 @@ local function open_menu(player)
     sessions[player:get_player_name()] = nil
     challenges[player:get_player_name()] = nil
     local progress = dana_education.get_progress(player)
+    local stages = dana_education.get_stage_progress(player)
     serial = serial + 1
     local name = player:get_player_name()
     menu_sessions[name] = menu_form .. ":" .. serial
@@ -100,8 +129,11 @@ local function open_menu(player)
         "formspec_version[4]size[10,7]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
         "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
         "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
-        "]button[1,3;8,1;dana_start;شروع یا ادامه تمرین]" ..
-        "button_exit[1,4.6;8,1;close;بازگشت]")
+        "]button[1,2.9;8,0.8;dana_start;شروع یا ادامه تمرین]" ..
+        "label[0.6,4; " .. esc("مرحله آموزشی: " .. stages.completed .. " از " .. stages.total) .. "]" ..
+        (stages.next_stage and "button[1,4.4;8,0.8;dana_stage;ادامه مرحله آموزشی]" or
+            "label[1,4.7;همه مراحل آموزشی کامل شد]") ..
+        "button_exit[1,5.6;8,0.8;close;بازگشت]")
     return true
 end
 dana_education.open_menu = open_menu
@@ -123,7 +155,8 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         local name = player:get_player_name()
         if menu_sessions[name] ~= form then return true end
         if fields.quit or fields.close then menu_sessions[name] = nil
-        elseif fields.dana_start then open_practice(player) end
+        elseif fields.dana_start then open_practice(player)
+        elseif fields.dana_stage then dana_education.open_next_stage(player) end
         return true
     end
     if form == "" and fields.dana_practice then
@@ -139,7 +172,8 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     local i = session.index
     if not i or not questions[i] then return true end
     local meta = player:get_meta()
-    local next_i = math.max(1, meta:get_int("dana_education:next"))
+    local active = challenges[name]
+    local next_i = active and active.index or math.max(1, meta:get_int("dana_education:next"))
     if i ~= next_i then sessions[name] = nil; challenges[name] = nil; return true end
     local selected
     for j = 1, 4 do
@@ -151,9 +185,11 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     if not selected then return true end
     local q = questions[i]
     if selected == q.correct then
-        meta:set_int("dana_education:next", i + 1)
-        meta:set_int("dana_education:points", meta:get_int("dana_education:points") + 1)
         local challenge = challenges[name]
+        if not challenge or challenge.kind ~= "stage" then
+            meta:set_int("dana_education:next", i + 1)
+            meta:set_int("dana_education:points", meta:get_int("dana_education:points") + 1)
+        end
         if challenge then
             -- Mark a reward once per event and per local player/world.
             meta:set_int(challenge.key, 1)

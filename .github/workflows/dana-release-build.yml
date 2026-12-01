@@ -68,20 +68,34 @@ jobs:
           assert old.count(anchor) == 1
           addition = 'y = math.max(y, 4)\n\t\t\t\tform = form .. "button[0.25,2.85;2.5,0.8;dana_practice;تمرین درس‌ها]"'
           p.write_text(old.replace(anchor, addition))
+          import sys
+          sys.path.insert(0, 'education')
+          from patch_glitch_events import apply
+          apply(dst)
+          allowed = {rel, Path('mods/glitch_entities/level.lua'), Path('mods/glitch_levels/gateways.lua'), Path('mods/glitch_levels/api.lua')}
+          changed = set()
           count = 0
           for f in dst.rglob('*'):
               if not f.is_file():
                   continue
               r = f.relative_to(dst)
-              if r == rel or r.parts[:2] == ('mods', 'dana_education'):
+              if r.parts[:2] == ('mods', 'dana_education'):
+                  continue
+              if r in allowed:
+                  assert (src / r).is_file() and f.read_bytes() != (src / r).read_bytes(), str(r)
+                  changed.add(r)
                   continue
               assert (src / r).is_file()
               assert hashlib.sha256(f.read_bytes()).digest() == hashlib.sha256((src / r).read_bytes()).digest(), str(r)
               count += 1
-          Path('proof/original-game-integrity.txt').write_text(f'{count} original files unchanged; inventory button is the only original game source change.\n')
+          assert changed == allowed
+          Path('proof/original-game-integrity.txt').write_text(f'{count} original files unchanged; only four audited files modified:\n' + '\n'.join(sorted(map(str, changed))) + '\n')
           PY
           luac5.1 -p engine/games/glitch/mods/glitch_inventory_formspec/init.lua
           luac5.1 -p engine/games/glitch/mods/dana_education/init.lua
+          for rel in glitch_entities/level.lua glitch_levels/gateways.lua glitch_levels/api.lua; do
+            luac5.1 -p "engine/games/glitch/mods/$rel"
+          done
       - name: Java 17
         uses: actions/setup-java@v5
         with:
@@ -161,7 +175,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 2'))
+          p.write_text(s.replace(a,a+' + 3'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua

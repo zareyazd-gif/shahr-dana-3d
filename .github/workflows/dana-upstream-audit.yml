@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/dana-upstream-audit.yml'
       - 'education/audit_glitch.py'
+      - 'education/patch_glitch_events.py'
 permissions:
   contents: read
 jobs:
@@ -25,9 +26,21 @@ jobs:
       - name: Locate actual map, collectible and loss integration points
         run: |
           python3 education/audit_glitch.py upstream | tee upstream-audit.txt
+      - name: Validate optional hooks against the actual pinned source
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.1
+          python3 education/patch_glitch_events.py upstream
+          git -C upstream diff --check
+          test "$(git -C upstream diff --name-only | wc -l)" -eq 3
+          for path in $(git -C upstream diff --name-only); do luac5.1 -p "upstream/$path"; done
+          git -C upstream diff > upstream-event-hooks.patch
       - uses: actions/upload-artifact@v4
         with:
           name: dana-upstream-audit
-          path: upstream-audit.txt
+          path: |
+            upstream-audit.txt
+            upstream-event-hooks.patch
           if-no-files-found: error
           retention-days: 7

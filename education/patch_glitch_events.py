@@ -1,0 +1,41 @@
+"""Apply narrowly scoped, optional education notifications to pinned Glitch source."""
+import sys
+from pathlib import Path
+
+# Only verified anchors from the pinned upstream audit. No change to original
+# collision, rewards, teleport, required electrons or restart decisions.
+def hook(kind, expression, indent):
+    return (
+        indent + "-- Optional Dana event; never block original gameplay.\n"
+        + indent + "if dana_education and dana_education.offer_event then\n"
+        + indent + "\tpcall(dana_education.offer_event, player, " + repr(kind) + ", " + expression + ")\n"
+        + indent + "end\n"
+    )
+
+def apply(root):
+    changes = [
+        ("mods/glitch_entities/level.lua",
+         "\tentity.object:remove()\nend",
+         "\tentity.object:remove()\n" + hook("treasure", "entity._identifier", "\t") + "end"),
+        ("mods/glitch_levels/gateways.lua",
+         "\t\t\t\t\t\tglitch_levels.move_to_level(player, dest_level, dest_spawn_no)\n",
+         "\t\t\t\t\t\tglitch_levels.move_to_level(player, dest_level, dest_spawn_no)\n" +
+         hook("gate", 'current_level .. "," .. tostring(gateway_no)', "\t\t\t\t\t\t")),
+        ("mods/glitch_levels/api.lua",
+         "glitch_levels.restart_level = function(player, restart_extra_callback, restart_extra_callback_param, spawn_no)\n\tglitch_entities.lose_temp_electrons(player)\n\tlocal current_level = glitch_levels.get_current_level(player)\n",
+         "glitch_levels.restart_level = function(player, restart_extra_callback, restart_extra_callback_param, spawn_no)\n\tglitch_entities.lose_temp_electrons(player)\n\tlocal current_level = glitch_levels.get_current_level(player)\n" +
+         hook("loss", "current_level", "\t")),
+    ]
+    planned = []
+    for rel, anchor, replacement in changes:
+        path = root / rel
+        text = path.read_text(encoding="utf-8")
+        if "Optional Dana event;" in text or text.count(anchor) != 1:
+            raise ValueError(f"Unexpected or already patched upstream structure: {rel}")
+        planned.append((path, text.replace(anchor,replacement,1)))
+    for path,text in planned:
+        path.write_text(text,encoding="utf-8")
+        print(path.relative_to(root))
+
+if __name__ == "__main__":
+    apply(Path(sys.argv[1]))

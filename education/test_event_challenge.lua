@@ -9,6 +9,8 @@ local function make_player(name)
     local meta = {
         get_int = function(_, k) return values[k] or 0 end,
         set_int = function(_, k, v) values[k] = v end,
+        get_string = function(_, k) return values[k] or "" end,
+        set_string = function(_, k, v) values[k] = v end,
     }
     return {get_player_name=function() return name end, get_meta=function() return meta end}
 end
@@ -184,3 +186,32 @@ assert(receive(c,stale_badges,{dana_badges_back=true}))
 assert(forms.c==stale_badges)
 assert(badge_count(c)==0)
 print("PASS: seven deterministic local milestones, read-only awards, private progress and safe navigation")
+
+-- Upstream invitations are local and optional; no forms interrupt the event.
+assert(api.offer_event(c,"treasure","hub,1,2,3"))
+assert(not api.offer_event(c,"treasure","hub,9,9,9"))
+assert(api.offer_event(c,"gate","hub,0"))
+assert(api.offer_event(c,"loss","hub"))
+assert(not api.offer_event(c,"round","fake"))
+assert(not api.offer_event(c,"gate",string.rep("x",41)))
+local kind,id=api.pending_event(c)
+assert(kind=="loss" and id=="687562")
+assert(not api.pending_event(b))
+assert(api.open_menu(c))
+assert(bodies.c:find("تمرین ماجراجویی",1,true))
+assert(receive(c,forms.c,{dana_pending=true}))
+assert(bodies.c:find("تلاش دوباره",1,true))
+receive(c,forms.c,{quit=true})
+assert(api.pending_event(c)=="loss")
+assert(api.open_pending_event(c))
+assert(receive(c,forms.c,{["a"..q[1].correct]=true}))
+assert(api.pending_event(c)=="treasure")
+assert(not api.offer_event(c,"loss","hub"))
+assert(api.open_pending_event(c))
+assert(receive(c,forms.c,{["a"..q[2].correct]=true}))
+assert(api.pending_event(c)=="gate")
+assert(api.open_pending_event(c))
+assert(receive(c,forms.c,{["a"..q[3].correct]=true}))
+assert(not api.pending_event(c))
+assert(api.get_progress(c).points==3)
+print("PASS: optional persistent event offers, per-kind bounds, deduplication and cancellation")

@@ -16,7 +16,7 @@ end
 -- Event hooks must be wired and verified separately against upstream Glitch.
 local sessions = {}
 local challenges = {}
-local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", stage = "مرحله آموزشی", round = "چالش شخصی"}
+local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", loss = "تلاش دوباره", stage = "مرحله آموزشی", round = "چالش شخصی"}
 local lands = {"شمارش", "الگوها", "شکل‌ها", "واژه‌ها", "طبیعت", "دوستی", "روشنایی", "دانایی"}
 local stage_count = #lands * 4
 local function reward_key(kind, id)
@@ -89,6 +89,39 @@ function dana_education.open_event(player, kind, id)
     draw(player)
     return true
 end
+-- Nonblocking invitations from real game events. One pending invitation per
+-- event type keeps storage bounded, avoids interrupting motion/dialogs, and
+-- survives restart. Original game rewards and gateways remain independent.
+local offered_kinds = {"loss", "treasure", "gate"}
+local function event_id(raw)
+    if type(raw) ~= "string" or raw == "" or #raw > 40 then return nil end
+    return (raw:gsub(".",function(c) return string.format("%02x",c:byte()) end))
+end
+local function offer_key(kind) return "dana_education:offer:"..kind end
+function dana_education.offer_event(player,kind,raw)
+    if kind~="loss" and kind~="treasure" and kind~="gate" then return false end
+    if not player or not player.get_meta then return false end
+    local id=event_id(raw)
+    if not id or dana_education.has_event_reward(player,kind,id) then return false end
+    local meta=player:get_meta()
+    if meta:get_string(offer_key(kind))~="" then return false end
+    meta:set_string(offer_key(kind),id)
+    return true
+end
+function dana_education.pending_event(player)
+    local meta=player:get_meta()
+    for _,kind in ipairs(offered_kinds) do
+        local id=meta:get_string(offer_key(kind))
+        if id~="" and not dana_education.has_event_reward(player,kind,id) then
+            return kind,id
+        end
+    end
+end
+function dana_education.open_pending_event(player)
+    local kind,id=dana_education.pending_event(player)
+    if not kind then return false end
+    return dana_education.open_event(player,kind,id)
+end
 -- Educational overlay only: these are not original Glitch sectors or map coordinates.
 -- Stage questions reuse the installed pilot until a verified curriculum is shipped.
 -- Ordinary practice progress is independent, so completing it cannot block stages.
@@ -154,11 +187,12 @@ local function open_menu(player)
     challenges[player:get_player_name()] = nil
     local progress = dana_education.get_progress(player)
     local stages = dana_education.get_stage_progress(player)
+    local pending = dana_education.pending_event(player)
     serial = serial + 1
     local name = player:get_player_name()
     menu_sessions[name] = menu_form .. ":" .. serial
     mt.show_formspec(name, menu_sessions[name],
-        "formspec_version[4]size[10,10.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
+        "formspec_version[4]size[10,11.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
         "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
         "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
         "]button[1,2.9;8,0.8;dana_start;شروع یا ادامه تمرین]" ..
@@ -169,7 +203,8 @@ local function open_menu(player)
         (mt.settings and "button[1,6.55;8,0.8;dana_reminders;تنظیم یادآوری نماز]" or "") ..
         "button[1,7.6;3.85,0.8;dana_round;چالش پنج سؤال]" ..
         "button[5.15,7.6;3.85,0.8;dana_badges;نشان‌های من]" ..
-        "button_exit[1,8.65;8,0.8;close;بازگشت]")
+        (pending and progress.answered < progress.total and "button[1,8.65;8,0.8;dana_pending;تمرین ماجراجویی]" or "") ..
+        "button_exit[1,9.7;8,0.8;close;بازگشت]")
     return true
 end
 -- Offline, deterministic guidance. No recording, network, or unlicensed audio.
@@ -283,7 +318,8 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         elseif fields.dana_guide then open_guide(player)
         elseif fields.dana_reminders then open_reminders(player)
         elseif fields.dana_round then dana_education.open_round(player)
-        elseif fields.dana_badges then open_badges(player) end
+        elseif fields.dana_badges then open_badges(player)
+        elseif fields.dana_pending then dana_education.open_pending_event(player) end
         return true
     end
     if form == "" and fields.dana_practice then
@@ -347,6 +383,10 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         if challenge then
             -- Mark a reward once per event and per local player/world.
             meta:set_int(challenge.key, 1)
+            local pending_id=meta:get_string(offer_key(challenge.kind))
+            if pending_id~="" and reward_key(challenge.kind,pending_id)==challenge.key then
+                meta:set_string(offer_key(challenge.kind),"")
+            end
             challenges[name] = nil
             sessions[name] = nil
             mt.show_formspec(name, formname,

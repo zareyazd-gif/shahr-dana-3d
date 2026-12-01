@@ -55,6 +55,8 @@ jobs:
           local meta = {
             get_int = function(_, k) return values[k] or 0 end,
             set_int = function(_, k, v) values[k] = v end,
+            get_string = function(_, k) return values[k] or "" end,
+            set_string = function(_, k, v) values[k] = v end,
           }
           local player = {
             get_player_name = function() return "pilot" end,

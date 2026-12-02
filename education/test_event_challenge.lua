@@ -247,3 +247,24 @@ assert(api.open_next_stage(d))
 assert(receive(d,forms.d,{["a"..q[1].correct]=true}))
 assert(api.get_stage_progress(d).completed==5)
 print("PASS: optional map-linked region progress, preserved sequential stage keys and unknown-level fallback")
+
+-- Landscape-friendly menu and original local robot; navigation remains token-bound.
+local e=make_player("e")
+levels.e="hub"
+assert(api.open_menu(e))
+assert(bodies.e:find("size[15,9]",1,true))
+assert(bodies.e:find("نسخه آزمایشی",1,true))
+assert(receive(e,forms.e,{dana_guide=true}))
+local portrait=forms.e
+assert(bodies.e:find("size[15,8.5]",1,true))
+assert(bodies.e:find("#FFD36B",1,true))
+assert(bodies.e:find("dana_guide_next",1,true))
+assert(receive(e,portrait,{dana_guide_next=true}))
+local opened=forms.e
+assert(opened~=portrait)
+assert(receive(e,portrait,{dana_guide_next=true}))
+assert(forms.e==opened)
+assert(receive(e,opened,{["a"..q[5].correct]=true}))
+assert(api.get_current_land(e).completed==1)
+assert(api.get_progress(e).points==0)
+print("PASS: original robot, compact landscape education menu, context-bound guide shortcut and unchanged scores")

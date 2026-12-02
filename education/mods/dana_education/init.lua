@@ -18,6 +18,7 @@ local sessions = {}
 local challenges = {}
 local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", loss = "تلاش دوباره", stage = "مرحله آموزشی", round = "چالش شخصی"}
 local lands = dofile(modpath .. "/lands.lua")
+local dana_ui = dofile(modpath .. "/dana_ui.lua")
 local stage_count = #lands * 4
 local function reward_key(kind, id)
     if not event_titles[kind] or type(id) ~= "string" or #id > 80 or not id:match("^[a-zA-Z0-9_%-]+$") then return nil end
@@ -214,22 +215,29 @@ local function open_menu(player)
     serial = serial + 1
     local name = player:get_player_name()
     menu_sessions[name] = menu_form .. ":" .. serial
-    mt.show_formspec(name, menu_sessions[name],
-        "formspec_version[4]size[11,12.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
-        "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
-        "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
-        "]button[1,2.9;8,0.8;dana_start;شروع یا ادامه تمرین]" ..
-        "label[0.6,4; " .. esc("مرحله آموزشی: " .. stages.completed .. " از " .. stages.total) .. "]" ..
-        (stages.next_stage and "button[1,4.4;8,0.8;dana_stage;ادامه مرحله آموزشی]" or
-            "label[1,4.7;همه مراحل آموزشی کامل شد]") ..
-        "button[1,5.5;8,0.8;dana_guide;روبات راهنمای دانا]" ..
-        (mt.settings and "button[1,6.55;8,0.8;dana_reminders;تنظیم یادآوری نماز]" or "") ..
-        "button[1,7.6;3.85,0.8;dana_round;چالش پنج سؤال]" ..
-        "button[5.15,7.6;3.85,0.8;dana_badges;نشان‌های من]" ..
-        (pending and progress.answered < progress.total and "button[1,8.65;8,0.8;dana_pending;تمرین ماجراجویی]" or "") ..
-        (here and ("label[0.6,9.7;" .. esc(here.name .. " | " .. here.completed .. " از 4") .. "]" ..
-            (here.next_stage and "button[1,10.05;8,0.8;dana_land_stage;تمرین همین سرزمین]" or "label[1,10.4;تمرین‌های این سرزمین کامل شد]")) or "") ..
-        "button_exit[1,11.05;8,0.8;close;بازگشت]")
+    local form = "formspec_version[4]size[15,9]" ..
+        "box[0.35,0.35;14.3,1;#25495F]" ..
+        "label[0.65,0.8;شهر دانا | آموزش]" ..
+        "label[8,0.8;نسخه آزمایشی]" ..
+        "box[0.4,1.65;6.7,2.15;#16384D]" ..
+        "label[0.75,2.05;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) .. "]" ..
+        "label[0.75,2.7;" .. esc("ستاره: " .. progress.points) .. "]" ..
+        "label[0.75,3.35;" .. esc("مرحله آموزشی: " .. stages.completed .. " از " .. stages.total) .. "]" ..
+        "box[7.45,1.65;7.1,2.15;#16384D]" ..
+        (here and ("label[7.8,2.1;" .. esc(here.name .. " | " .. here.completed .. " از 4") .. "]" ..
+            (here.next_stage and "button[7.8,2.65;6.4,0.85;dana_land_stage;تمرین همین سرزمین]" or
+            "label[7.8,3.1;تمرین‌های این سرزمین کامل شد]")) or
+            "label[7.8,2.4;ماجراجویی و یادگیری]") ..
+        "button[0.4,4.1;6.9,0.95;dana_start;شروع یا ادامه تمرین]" ..
+        (stages.next_stage and "button[7.65,4.1;6.9,0.95;dana_stage;ادامه مرحله آموزشی]" or
+            "label[7.9,4.55;همه مراحل آموزشی کامل شد]") ..
+        "button[0.4,5.25;6.9,0.95;dana_guide;روبات راهنمای دانا]" ..
+        "button[7.65,5.25;6.9,0.95;dana_badges;نشان‌های من]" ..
+        "button[0.4,6.4;6.9,0.95;dana_round;چالش پنج سؤال]" ..
+        (mt.settings and "button[7.65,6.4;6.9,0.95;dana_reminders;تنظیم یادآوری نماز]" or "") ..
+        (pending and progress.answered < progress.total and "button[0.4,7.55;6.9,0.95;dana_pending;تمرین ماجراجویی]" or "") ..
+        "button_exit[7.65,7.55;6.9,0.95;close;بازگشت به بازی]"
+    mt.show_formspec(name, menu_sessions[name], form)
     return true
 end
 -- Offline, deterministic guidance. No recording, network, or unlicensed audio.
@@ -251,15 +259,23 @@ local function open_guide(player)
     end
     serial = serial + 1
     menu_sessions[name] = menu_form .. ":guide:" .. serial
-    mt.show_formspec(name, menu_sessions[name],
-        "formspec_version[4]size[11,8]label[0.6,0.6;روبات راهنمای دانا]" ..
-        "box[0.6,1.3;9.8,0.8;#25495F]" ..
-        "label[0.85,1.7;سلام دوست دانا!]" ..
-        "textarea[0.6,2.4;9.8,2;;; " .. esc(message) .. "]" ..
-        "textarea[0.6,4.55;9.8,1.55;;;" ..
-            esc("سؤال را با دقت بخوان. اگر پاسخ درست نبود، دوباره تلاش کن. برای برگشت به بازی، دکمه بازگشت را بزن.") .. "]" ..
-        "button[1,6.5;4.3,0.9;dana_guide_back;منوی آموزش]" ..
-        "button_exit[5.7,6.5;4.3,0.9;close;بازگشت به بازی]")
+    local here = dana_education.get_current_land(player)
+    local next_button = here and here.next_stage and "تمرین همین سرزمین" or "مرحله بعدی"
+    local form = "formspec_version[4]size[15,8.5]" ..
+        "box[0.4,0.4;14.2,0.9;#25495F]" ..
+        "label[0.7,0.85;روبات راهنمای دانا]" ..
+        "box[0.4,1.55;4.15,5.15;#16384D]" ..
+        dana_ui.robot(1.02,1.85) ..
+        "label[1.1,6.3;دوست دانای تو]" ..
+        "box[4.8,1.55;9.8,5.15;#203B50]" ..
+        "label[5.15,2;سلام دوست دانا!]" ..
+        "textarea[5.15,2.4;9.1,2.1;;; " .. esc(message) .. "]" ..
+        "textarea[5.15,4.75;9.1,1.6;;;" ..
+            esc("سؤال را با دقت بخوان. اگر پاسخ درست نبود، دوباره تلاش کن.") .. "]" ..
+        "button[0.4,7.1;4.45,0.95;dana_guide_back;منوی آموزش]" ..
+        (s.next_stage and ("button[5.05,7.1;4.8,0.95;dana_guide_next;" .. esc(next_button) .. "]") or "") ..
+        "button_exit[10.05,7.1;4.55,0.95;close;بازگشت به بازی]"
+    mt.show_formspec(name, menu_sessions[name], form)
     return true
 end
 local function open_reminders(player, message)
@@ -337,7 +353,12 @@ mt.register_on_player_receive_fields(function(player, form, fields)
                 end
             end
         elseif form:sub(1, #menu_form + 7) == menu_form .. ":guide:" then
-            if fields.dana_guide_back then open_menu(player) end
+            if fields.dana_guide_back then open_menu(player)
+            elseif fields.dana_guide_next then
+                local here = dana_education.get_current_land(player)
+                if here and here.next_stage then dana_education.open_current_land_stage(player)
+                else dana_education.open_next_stage(player) end
+            end
         elseif fields.dana_start then open_practice(player)
         elseif fields.dana_stage then dana_education.open_next_stage(player)
         elseif fields.dana_guide then open_guide(player)

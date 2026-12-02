@@ -268,3 +268,29 @@ assert(receive(e,opened,{["a"..q[5].correct]=true}))
 assert(api.get_current_land(e).completed==1)
 assert(api.get_progress(e).points==0)
 print("PASS: original robot, compact landscape education menu, context-bound guide shortcut and unchanged scores")
+
+-- Speech is opt-in and local; replay stops prior handle; stale forms cannot play.
+local plays,stops=0,0
+minetest.sound_play=function(clip, spec)
+    assert(clip=="dana_guide_fa" and spec.to_player=="e" and not spec.loop)
+    plays=plays+1
+    return plays
+end
+minetest.sound_stop=function(h) assert(h>=1);stops=stops+1 end
+assert(api.open_guide(e))
+local speech_form=forms.e
+assert(bodies.e:find("dana_guide_speak",1,true))
+assert(plays==0)
+assert(receive(e,speech_form,{dana_guide_speak=true}))
+assert(plays==1)
+assert(receive(e,speech_form,{dana_guide_speak=true}))
+assert(plays==2 and stops==1)
+assert(receive(e,speech_form,{dana_guide_back=true}))
+assert(stops==2)
+assert(receive(e,speech_form,{dana_guide_speak=true}))
+assert(plays==2)
+assert(api.open_guide(e))
+assert(receive(e,forms.e,{dana_guide_speak=true}))
+leave(e)
+assert(plays==3 and stops==3)
+print("PASS: optional local Persian speech, replay cleanup, leave and stale-form safety")

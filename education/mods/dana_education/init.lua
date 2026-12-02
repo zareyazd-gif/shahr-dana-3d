@@ -19,6 +19,7 @@ local challenges = {}
 local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", loss = "تلاش دوباره", stage = "مرحله آموزشی", round = "چالش شخصی"}
 local lands = dofile(modpath .. "/lands.lua")
 local dana_ui = dofile(modpath .. "/dana_ui.lua")
+local guide_audio = dofile(modpath .. "/guide_audio.lua").new(mt,modpath)
 local stage_count = #lands * 4
 local function reward_key(kind, id)
     if not event_titles[kind] or type(id) ~= "string" or #id > 80 or not id:match("^[a-zA-Z0-9_%-]+$") then return nil end
@@ -206,6 +207,7 @@ local menu_form = "dana_education:menu"
 local menu_sessions = {}
 local function open_menu(player)
     if not player or not player.get_player_name then return false end
+    guide_audio.stop(player:get_player_name())
     sessions[player:get_player_name()] = nil
     challenges[player:get_player_name()] = nil
     local progress = dana_education.get_progress(player)
@@ -244,6 +246,7 @@ end
 local function open_guide(player)
     if not player or not player.get_player_name then return false end
     local name = player:get_player_name()
+    guide_audio.stop(name)
     sessions[name] = nil
     challenges[name] = nil
     local p = dana_education.get_progress(player)
@@ -266,7 +269,7 @@ local function open_guide(player)
         "label[0.7,0.85;روبات راهنمای دانا]" ..
         "box[0.4,1.55;4.15,5.15;#16384D]" ..
         dana_ui.robot(1.02,1.85) ..
-        "label[1.1,6.3;دوست دانای تو]" ..
+        (guide_audio.available() and "button[0.8,6.1;3.35,0.55;dana_guide_speak;پخش راهنمای صوتی]" or "label[1.1,6.3;دوست دانای تو]") ..
         "box[4.8,1.55;9.8,5.15;#203B50]" ..
         "label[5.15,2;سلام دوست دانا!]" ..
         "textarea[5.15,2.4;9.1,2.1;;; " .. esc(message) .. "]" ..
@@ -322,7 +325,11 @@ end
 dana_education.open_badges = open_badges
 dana_education.open_guide = open_guide
 dana_education.open_menu = open_menu
-dana_education.clear_menu = function(player) menu_sessions[player:get_player_name()] = nil end
+dana_education.clear_menu = function(player)
+    local name=player:get_player_name()
+    guide_audio.stop(name)
+    menu_sessions[name] = nil
+end
 mt.register_chatcommand("dana_menu", {
     description = "منوی آموزشی دانا",
     func = function(name) return open_menu(mt.get_player_by_name(name)) end,
@@ -339,7 +346,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     if form == menu_form or form:sub(1, #menu_form + 1) == menu_form .. ":" then
         local name = player:get_player_name()
         if menu_sessions[name] ~= form then return true end
-        if fields.quit or fields.close then menu_sessions[name] = nil
+        if fields.quit or fields.close then guide_audio.stop(name); menu_sessions[name] = nil
         elseif form:sub(1, #menu_form + 8) == menu_form .. ":badges:" then
             if fields.dana_badges_back then open_menu(player) end
         elseif form:sub(1, #menu_form + 11) == menu_form .. ":reminders:" then
@@ -354,6 +361,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
             end
         elseif form:sub(1, #menu_form + 7) == menu_form .. ":guide:" then
             if fields.dana_guide_back then open_menu(player)
+            elseif fields.dana_guide_speak then guide_audio.play(name)
             elseif fields.dana_guide_next then
                 local here = dana_education.get_current_land(player)
                 if here and here.next_stage then dana_education.open_current_land_stage(player)
@@ -456,6 +464,7 @@ if mt.register_on_respawnplayer then
     end)
 end
 mt.register_on_leaveplayer(function(player)
+    guide_audio.stop(player:get_player_name())
     sessions[player:get_player_name()] = nil
     menu_sessions[player:get_player_name()] = nil
     challenges[player:get_player_name()] = nil

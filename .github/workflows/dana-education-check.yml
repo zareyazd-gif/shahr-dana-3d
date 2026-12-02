@@ -36,7 +36,8 @@ jobs:
           if-no-files-found: error
       - run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson
+          sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg
+          python3 education/generate_guide_audio.py education/mods/dana_education
           luac5.1 -p education/mods/dana_education/init.lua
           luac5.1 -p education/launcher/tab_dana.lua
           lua5.1 education/launcher/test_launcher.lua
@@ -44,6 +45,11 @@ jobs:
           lua5.1 education/test_budget_runtime.lua
           lua5.1 education/test_prayer_reminder.lua
           lua5.1 education/test_event_challenge.lua
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dana-persian-guide-audio
+          path: education/mods/dana_education/sounds/dana_guide_fa.ogg
+          if-no-files-found: error
       - name: Test question flow without modifying the game
         run: |
           lua5.1 - <<'LUA'

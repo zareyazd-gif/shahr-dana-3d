@@ -56,6 +56,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg
           python3 education/generate_guide_audio.py education/mods/dana_education
+          python3 education/fetch_quran_audio.py education/mods/dana_education > proof/quran-audio-provenance.json
+          cp education/QURAN-AUDIO.md education/mods/dana_education/QURAN-AUDIO.md
+          cp proof/quran-audio-provenance.json education/mods/dana_education/quran-audio-provenance.json
           lua5.1 education/test_budget_runtime.lua
           lua5.1 education/test_event_challenge.lua
           cp education/GUIDE-AUDIO.md proof/guide-audio-provenance.txt
@@ -180,7 +183,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 4'))
+          p.write_text(s.replace(a,a+' + 5'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua
@@ -220,6 +223,9 @@ jobs:
                   assert 'games/glitch/game.conf' in names
                   assert 'builtin/mainmenu/tab_dana.lua' in names
                   assert 'games/glitch/mods/dana_education/sounds/dana_guide_fa.ogg' in names
+                  assert 'games/glitch/mods/dana_education/sounds/dana_quran_fatiha.ogg' in names
+                  assert 'games/glitch/mods/dana_education/sounds/dana_quran_ikhlas.ogg' in names
+                  assert 'games/glitch/mods/dana_education/quran-audio-provenance.json' in names
                   assert 'games/glitch/mods/dana_education/lands.lua' in names
                   assert b'tab_dana.lua' in assets.read('builtin/mainmenu/init.lua')
                   count = 0
@@ -258,6 +264,7 @@ jobs:
             proof/embedded-game-verification.txt
             proof/guide-audio-provenance.txt
             proof/guide-audio-sha256.txt
+            proof/quran-audio-provenance.json
             proof/original-game-integrity.txt
             proof/engine-packaging.patch
             proof/gradle-build.log

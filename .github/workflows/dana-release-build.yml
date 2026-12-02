@@ -74,13 +74,21 @@ jobs:
           old = p.read_text()
           anchor = 'y = math.max(y, 3)'
           assert old.count(anchor) == 1
-          addition = 'y = math.max(y, 4)\n\t\t\t\tform = form .. "button[0.25,2.85;2.5,0.8;dana_practice;تمرین درس‌ها]"'
+          addition = 'y = math.max(y, 5)\n\t\t\t\tform = form .. "button[0.25,2.85;2.5,0.8;dana_practice;تمرین درس‌ها]button[0.25,3.8;2.5,0.8;dana_robot;روبات دانا]"'
           p.write_text(old.replace(anchor, addition))
           import sys
           sys.path.insert(0, 'education')
           from patch_glitch_events import apply
           apply(dst)
-          allowed = {rel, Path('mods/glitch_entities/level.lua'), Path('mods/glitch_levels/gateways.lua'), Path('mods/glitch_levels/api.lua')}
+          # Glitch uses only singlenode; no water terrain is generated.
+          assert 'allowed_mapgens = singlenode' in (dst/'game.conf').read_text()
+          nodes = Path('mods/glitch_nodes/init.lua')
+          p = dst / nodes
+          old = p.read_text()
+          anchor = 'minetest.register_alias("mapgen_stone", "glitch_nodes:solid_flat")'
+          assert old.count(anchor) == 1 and 'mapgen_water_source' not in old
+          p.write_text(old.replace(anchor, anchor + '\nminetest.register_alias("mapgen_water_source", "air")\nminetest.register_alias("mapgen_river_water_source", "air")'))
+          allowed = {rel, nodes, Path('mods/glitch_entities/level.lua'), Path('mods/glitch_levels/gateways.lua'), Path('mods/glitch_levels/api.lua')}
           changed = set()
           count = 0
           for f in dst.rglob('*'):
@@ -97,13 +105,32 @@ jobs:
               assert hashlib.sha256(f.read_bytes()).digest() == hashlib.sha256((src / r).read_bytes()).digest(), str(r)
               count += 1
           assert changed == allowed
-          Path('proof/original-game-integrity.txt').write_text(f'{count} original files unchanged; only four audited files modified:\n' + '\n'.join(sorted(map(str, changed))) + '\n')
+          Path('proof/original-game-integrity.txt').write_text(f'{count} original files unchanged; only five audited files modified:\n' + '\n'.join(sorted(map(str, changed))) + '\n')
           PY
+          luac5.1 -p engine/games/glitch/mods/glitch_nodes/init.lua
           luac5.1 -p engine/games/glitch/mods/glitch_inventory_formspec/init.lua
           luac5.1 -p engine/games/glitch/mods/dana_education/init.lua
           for rel in glitch_entities/level.lua glitch_levels/gateways.lua glitch_levels/api.lua; do
             luac5.1 -p "engine/games/glitch/mods/$rel"
           done
+      - name: Install verified Persian opening dialogue
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          root = Path('engine/games/glitch/mods/glitch_dialog/locale')
+          pot = (root/'glitch_dialog.pot').read_text()
+          rows = json.loads(Path('education/glitch-dialog-fa.json').read_text())
+          assert len({a for a,b in rows}) == len(rows)
+          out = ['# textdomain: glitch_dialog']
+          for a,b in rows:
+              assert 'msgid ' + json.dumps(a,ensure_ascii=False) in pot, a
+              assert sorted(re.findall(r'@[1-9]',a)) == sorted(re.findall(r'@[1-9]',b)), a
+              assert not any(c in a+b for c in '\r\n='), a
+              out.append(a+'='+b)
+          (root/'glitch_dialog.fa.tr').write_text('\n'.join(out)+'\n')
+          print('Persian opening dialogue entries:',len(rows))
+          PY
       - name: Bundle Persian-capable fonts and verify glyphs
         run: |
           set -euxo pipefail
@@ -125,6 +152,13 @@ jobs:
           for old, new in [('Arimo-Regular.ttf', 'Dana-Regular.ttf'), ('Arimo-Bold.ttf', 'Dana-Bold.ttf'), ('Arimo-Italic.ttf', 'Dana-Regular.ttf'), ('Arimo-BoldItalic.ttf', 'Dana-Bold.ttf')]:
               assert s.count(old) == 1, old
               s = s.replace(old, new)
+          # Dialogs also use the mono font.
+          for old, new in [('Cousine-Regular.ttf','Dana-Regular.ttf'),('Cousine-Bold.ttf','Dana-Bold.ttf'),('Cousine-Italic.ttf','Dana-Regular.ttf'),('Cousine-BoldItalic.ttf','Dana-Bold.ttf')]:
+              assert s.count(old) == 1, old
+              s = s.replace(old,new)
+          old = 'settings->setDefault("language", "");'
+          assert s.count(old) == 1
+          s = s.replace(old, 'settings->setDefault("language", "fa");')
           p.write_text(s)
           PY
           sha256sum engine/fonts/Dana-*.ttf > proof/dana-font-sha256.txt
@@ -207,7 +241,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 6'))
+          p.write_text(s.replace(a,a+' + 7'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua
@@ -249,6 +283,8 @@ jobs:
                   for font in ('Dana-Regular.ttf', 'Dana-Bold.ttf'):
                       assert assets.read('fonts/' + font) == Path('engine/fonts', font).read_bytes()
                   assert 'games/glitch/mods/dana_education/DANA-FONT-LICENSE.txt' in names
+                  assert 'games/glitch/mods/glitch_dialog/locale/glitch_dialog.fa.tr' in names
+                  assert b'dana_robot' in assets.read('games/glitch/mods/glitch_inventory_formspec/init.lua')
                   assert 'games/glitch/mods/dana_education/sounds/dana_guide_fa.ogg' in names
                   assert 'games/glitch/mods/dana_education/sounds/dana_quran_fatiha.ogg' in names
                   assert 'games/glitch/mods/dana_education/sounds/dana_quran_ikhlas.ogg' in names

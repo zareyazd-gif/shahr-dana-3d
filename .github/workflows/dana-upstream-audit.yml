@@ -6,6 +6,7 @@ on:
       - '.github/workflows/dana-upstream-audit.yml'
       - 'education/audit_glitch.py'
       - 'education/patch_glitch_events.py'
+      - 'education/mods/dana_education/lands.lua'
 permissions:
   contents: read
 jobs:
@@ -36,6 +37,19 @@ jobs:
           test "$(git -C upstream diff --name-only | wc -l)" -eq 3
           for path in $(git -C upstream diff --name-only); do luac5.1 -p "upstream/$path"; done
           git -C upstream diff > upstream-event-hooks.patch
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          config = Path('education/mods/dana_education/lands.lua').read_text()
+          groups = re.findall(r'levels=\{([^}]+)\}', config)
+          assert len(groups) == 8
+          mapped = [x for g in groups for x in re.findall(r'"([^"]+)"',g)]
+          original = Path('upstream/mods/glitch_levels/levels.lua').read_text()
+          available = set(re.findall(r'glitch_levels\.add_level\("([^"]+)"',original))
+          assert len(mapped)==len(set(mapped))
+          assert set(mapped)<=available, set(mapped)-available
+          print("PASS: eight regions mapped to existing upstream level IDs:",mapped)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: dana-upstream-audit

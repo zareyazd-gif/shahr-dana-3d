@@ -215,3 +215,35 @@ assert(receive(c,forms.c,{["a"..q[3].correct]=true}))
 assert(not api.pending_event(c))
 assert(api.get_progress(c).points==3)
 print("PASS: optional persistent event offers, per-kind bounds, deduplication and cancellation")
+
+-- Current-land stage selection uses real Glitch IDs, keeps prior keys and
+-- allows out-of-order region completion without hiding earned badges.
+local levels={}
+glitch_levels={get_current_level=function(p)return levels[p:get_player_name()] end}
+local d=make_player("d")
+levels.d="hub"
+assert(api.get_current_land(d).land==2)
+assert(api.get_current_land(d).next_stage==5)
+assert(api.open_menu(d))
+assert(bodies.d:find("تمرین همین سرزمین",1,true))
+assert(receive(d,forms.d,{dana_land_stage=true}))
+assert(receive(d,forms.d,{["a"..q[5].correct]=true}))
+assert(api.get_stage_progress(d).completed==1)
+assert(api.get_stage_progress(d).next_stage==1)
+assert(api.get_current_land(d).completed==1)
+assert(api.get_current_land(d).next_stage==6)
+for i=6,8 do
+    assert(api.open_current_land_stage(d))
+    assert(receive(d,forms.d,{["a"..q[i].correct]=true}))
+end
+assert(not api.open_current_land_stage(d))
+assert(api.get_current_land(d).completed==4)
+assert(api.get_progress(d).points==0)
+assert(api.get_stage_progress(c).completed==0)
+levels.d="outro_system"
+assert(not api.get_current_land(d))
+assert(not api.open_current_land_stage(d))
+assert(api.open_next_stage(d))
+assert(receive(d,forms.d,{["a"..q[1].correct]=true}))
+assert(api.get_stage_progress(d).completed==5)
+print("PASS: optional map-linked region progress, preserved sequential stage keys and unknown-level fallback")

@@ -17,7 +17,7 @@ end
 local sessions = {}
 local challenges = {}
 local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", loss = "تلاش دوباره", stage = "مرحله آموزشی", round = "چالش شخصی"}
-local lands = {"شمارش", "الگوها", "شکل‌ها", "واژه‌ها", "طبیعت", "دوستی", "روشنایی", "دانایی"}
+local lands = dofile(modpath .. "/lands.lua")
 local stage_count = #lands * 4
 local function reward_key(kind, id)
     if not event_titles[kind] or type(id) ~= "string" or #id > 80 or not id:match("^[a-zA-Z0-9_%-]+$") then return nil end
@@ -122,29 +122,51 @@ function dana_education.open_pending_event(player)
     if not kind then return false end
     return dana_education.open_event(player,kind,id)
 end
--- Educational overlay only: these are not original Glitch sectors or map coordinates.
--- Stage questions reuse the installed pilot until a verified curriculum is shipped.
--- Ordinary practice progress is independent, so completing it cannot block stages.
+-- The learning map is linked to real Glitch level IDs. The original sequential
+-- practice path remains available, including for previously saved profiles.
 function dana_education.get_stage_progress(player)
-    local completed = 0
-    while completed < stage_count and dana_education.has_event_reward(player, "stage", tostring(completed + 1)) do
-        completed = completed + 1
+    local completed,next_stage=0,nil
+    for i=1,stage_count do
+        if dana_education.has_event_reward(player,"stage",tostring(i)) then
+            completed=completed+1
+        elseif not next_stage then
+            next_stage=i
+        end
     end
-    local next_stage = completed < stage_count and completed + 1 or nil
-    return {completed = completed, total = stage_count, next_stage = next_stage,
-        land = next_stage and math.floor((next_stage - 1) / 4) + 1 or #lands,
-        land_name = lands[next_stage and math.floor((next_stage - 1) / 4) + 1 or #lands]}
+    local land=next_stage and math.floor((next_stage-1)/4)+1 or #lands
+    return {completed=completed,total=stage_count,next_stage=next_stage,
+        land=land,land_name=lands[land].name}
 end
-function dana_education.open_next_stage(player)
-    if not player or not player.get_player_name then return false, "invalid" end
-    local p = dana_education.get_stage_progress(player)
-    if not p.next_stage then return false, "complete" end
-    local name = player:get_player_name()
+function dana_education.get_current_land(player)
+    if not glitch_levels or type(glitch_levels.get_current_level)~="function" then return nil end
+    local index=lands.find(glitch_levels.get_current_level(player))
+    if not index then return nil end
+    local completed,next_stage=0,nil
+    for i=(index-1)*4+1,index*4 do
+        if dana_education.has_event_reward(player,"stage",tostring(i)) then
+            completed=completed+1
+        elseif not next_stage then next_stage=i end
+    end
+    return {land=index,name=lands[index].name,completed=completed,next_stage=next_stage}
+end
+local function open_stage(player,index)
+    if not index or index<1 or index>stage_count then return false,"complete" end
+    local name=player:get_player_name()
     if dana_education.clear_menu then dana_education.clear_menu(player) end
-    challenges[name] = {kind = "stage", key = reward_key("stage", tostring(p.next_stage)),
-        index = (p.next_stage - 1) % #questions + 1}
+    challenges[name]={kind="stage",key=reward_key("stage",tostring(index)),
+        index=(index-1)%#questions+1,stage=index}
     draw(player)
     return true
+end
+function dana_education.open_next_stage(player)
+    if not player or not player.get_player_name then return false,"invalid" end
+    return open_stage(player,dana_education.get_stage_progress(player).next_stage)
+end
+function dana_education.open_current_land_stage(player)
+    if not player or not player.get_player_name then return false,"invalid" end
+    local land=dana_education.get_current_land(player)
+    if not land then return false,"unknown_land" end
+    return open_stage(player,land.next_stage)
 end
 -- Untimed private practice challenge; no public ranking, prizes of monetary value,
 -- personal data sharing, or changes to ordinary progress.
@@ -188,11 +210,12 @@ local function open_menu(player)
     local progress = dana_education.get_progress(player)
     local stages = dana_education.get_stage_progress(player)
     local pending = dana_education.pending_event(player)
+    local here = dana_education.get_current_land(player)
     serial = serial + 1
     local name = player:get_player_name()
     menu_sessions[name] = menu_form .. ":" .. serial
     mt.show_formspec(name, menu_sessions[name],
-        "formspec_version[4]size[10,11.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
+        "formspec_version[4]size[11,12.5]label[0.6,0.6;" .. esc("شهر دانا | آموزش") ..
         "]label[0.6,1.5;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) ..
         "]label[0.6,2.2;" .. esc("ستاره: " .. progress.points) ..
         "]button[1,2.9;8,0.8;dana_start;شروع یا ادامه تمرین]" ..
@@ -204,7 +227,9 @@ local function open_menu(player)
         "button[1,7.6;3.85,0.8;dana_round;چالش پنج سؤال]" ..
         "button[5.15,7.6;3.85,0.8;dana_badges;نشان‌های من]" ..
         (pending and progress.answered < progress.total and "button[1,8.65;8,0.8;dana_pending;تمرین ماجراجویی]" or "") ..
-        "button_exit[1,9.7;8,0.8;close;بازگشت]")
+        (here and ("label[0.6,9.7;" .. esc(here.name .. " | " .. here.completed .. " از 4") .. "]" ..
+            (here.next_stage and "button[1,10.05;8,0.8;dana_land_stage;تمرین همین سرزمین]" or "label[1,10.4;تمرین‌های این سرزمین کامل شد]")) or "") ..
+        "button_exit[1,11.05;8,0.8;close;بازگشت]")
     return true
 end
 -- Offline, deterministic guidance. No recording, network, or unlicensed audio.
@@ -319,7 +344,8 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         elseif fields.dana_reminders then open_reminders(player)
         elseif fields.dana_round then dana_education.open_round(player)
         elseif fields.dana_badges then open_badges(player)
-        elseif fields.dana_pending then dana_education.open_pending_event(player) end
+        elseif fields.dana_pending then dana_education.open_pending_event(player)
+        elseif fields.dana_land_stage then dana_education.open_current_land_stage(player) end
         return true
     end
     if form == "" and fields.dana_practice then

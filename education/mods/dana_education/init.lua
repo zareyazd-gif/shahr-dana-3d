@@ -352,6 +352,11 @@ dana_education.clear_menu = function(player)
     guide_audio.stop(name)
     menu_sessions[name] = nil
 end
+-- Direct guide access for device troubleshooting and the future visible robot button.
+mt.register_chatcommand("dana_guide", {
+    description = "روبات راهنمای دانا",
+    func = function(name) return open_guide(mt.get_player_by_name(name)) end,
+})
 mt.register_chatcommand("dana_menu", {
     description = "منوی آموزشی دانا",
     func = function(name) return open_menu(mt.get_player_by_name(name)) end,
@@ -403,6 +408,10 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         elseif fields.dana_badges then open_badges(player)
         elseif fields.dana_pending then dana_education.open_pending_event(player)
         elseif fields.dana_land_stage then dana_education.open_current_land_stage(player) end
+        return true
+    end
+    if form == "" and fields.dana_robot then
+        open_guide(player)
         return true
     end
     if form == "" and fields.dana_practice then

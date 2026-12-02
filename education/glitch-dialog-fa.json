@@ -1,0 +1,166 @@
+[
+  [
+    "Continue",
+    "ادامه"
+  ],
+  [
+    "What … what happened?",
+    "چه اتفاقی افتاد؟"
+  ],
+  [
+    "Where am I? And what was I just doing before?",
+    "من کجا هستم؟ داشتم چه کار می‌کردم؟"
+  ],
+  [
+    "Oh, I remember! I was in the packet serial number 40054904110923 on the way to IP @1. Business as usual.",
+    "یادم آمد! در بسته شماره 40054904110923 به نشانی @1 می‌رفتم."
+  ],
+  [
+    "But this doesn’t look like @1 at all. It doesn’t even look close to it! Hmm, that has never happened before … But to be fair, I’m new at my job.",
+    "اما اینجا شبیه @1 نیست! تا حالا چنین چیزی ندیده بودم. من هنوز تازه‌کارم."
+  ],
+  [
+    "Oh wait! Could it be that I am a victim of ’packet loss’ that they told me in school? But that would mean … Nah, that’s probably just a fairytale to scare young kids. Better not think about it.",
+    "نکند همان گم شدن بسته اطلاعاتی باشد که در مدرسه یاد گرفتیم؟ بهتر است اول اینجا را بررسی کنم."
+  ],
+  [
+    "There is probably a logical explanation to all of this. I should look around.",
+    "حتما توضیحی برای این اتفاق هست. بهتر است اطراف را بگردم."
+  ],
+  [
+    "You have the ability to slide on flat ground and small slopes. Use the movement keys to slide. Use the “Place” key to communicate.",
+    "روی زمین صاف و شیب کم حرکت کن. از کلیدهای حرکت برای رفتن و از کلید تعامل برای گفتگو استفاده کن."
+  ],
+  [
+    "Nope, I can’t jump. I’m a bit, not assembler code.",
+    "هنوز نمی‌توانم بپرم. باید توانایی پرش را یاد بگیرم."
+  ],
+  [
+    "Umm … hello?",
+    "سلام؟"
+  ],
+  [
+    "Gasp! Who are you? And what are you doing here?!",
+    "وای! تو کی هستی؟ اینجا چه کار می‌کنی؟"
+  ],
+  [
+    "I was just about to ask you the same thing.",
+    "من هم همین سؤال را از تو دارم."
+  ],
+  [
+    "This isn’t good, this isn’t good, this isn’t good …",
+    "عجب اتفاق عجیبی!"
+  ],
+  [
+    "My name is One. I’m a bit in transit, but something went wrong …",
+    "اسم من یک است. یک بیت اطلاعات هستم، اما در مسیر اتفاقی افتاد."
+  ],
+  [
+    "Yeah, obviously you’re a bit! My name is Void Helper, by the way, my job is to observe the Void Pipe. Or actually, that used to be my job. Sigh …",
+    "من راهنمای خلأ هستم. کارم مراقبت از لوله خلأ بود."
+  ],
+  [
+    "The Void Pipe?",
+    "لوله خلأ؟"
+  ],
+  [
+    "Yes. Anyway. I was observing the pipe, when suddenly—BZZT!—and—KRRCHT!—and you somehow ended up in front of me. How did you do that?",
+    "بله. داشتم لوله را نگاه می‌کردم که ناگهان تو ظاهر شدی. چطور به اینجا آمدی؟"
+  ],
+  [
+    "I don’t know! I was on the way to @1, and then … it happened.",
+    "نمی‌دانم! در راه @1 بودم که این اتفاق افتاد."
+  ],
+  [
+    "This isn’t good. You know what this means, right?",
+    "می‌دانی این یعنی چه؟"
+  ],
+  [
+    "Not really.",
+    "نه، نمی‌دانم."
+  ],
+  [
+    "This pipe leads right to the Void. Discarded data is sent there to be deleted forever. Only dead bits should end up in the Void. But you’re not dead. So you should have never arrived here.",
+    "این لوله به محل حذف اطلاعات می‌رود. داده‌های دورریختنی به آنجا می‌روند، اما تو هنوز فعال هستی و نباید اینجا باشی."
+  ],
+  [
+    "And yet I did. Suddenly I saw this … black and white thing. And then I found you. How?",
+    "اما به اینجا آمدم. ناگهان چیزی سیاه و سفید دیدم و بعد تو را پیدا کردم."
+  ],
+  [
+    "If only I knew. Could it be that … no that’s nonsense.",
+    "کاش می‌دانستم. شاید... نه، هنوز مطمئن نیستم."
+  ],
+  [
+    "What is it?!",
+    "چه چیزی؟"
+  ],
+  [
+    "Let’s not jump to conclusions.",
+    "بهتر است زود نتیجه‌گیری نکنیم."
+  ],
+  [
+    "Is there anything else you want to ask me?",
+    "سؤال دیگری داری؟"
+  ],
+  [
+    "What are those funny rotating things?",
+    "آن چیزهای چرخان چه هستند؟"
+  ],
+  [
+    "What’s a helper?",
+    "راهنما چیست؟"
+  ],
+  [
+    "What should I do now?",
+    "حالا چه کار کنم؟"
+  ],
+  [
+    "No, I’m good.",
+    "نه، ممنون."
+  ],
+  [
+    "These are electrons. You need them to gain access to more sectors within the System. Touch them to collect them. The Save Zone Helper over there will tell you more.",
+    "اینها الکترون هستند. با جمع کردن آنها به مناطق جدید می‌رسی. کافی است آنها را لمس کنی. راهنمای ذخیره بیشتر توضیح می‌دهد."
+  ],
+  [
+    "I don’t know, really. I guess you just explore the sectors of the System and collect electrons along the way to unlock more gateways. And maybe try to figure out what happened to you.",
+    "مناطق را بگرد و الکترون جمع کن تا دروازه‌های جدید باز شوند و علت اتفاق را پیدا کنی."
+  ],
+  [
+    "What’s this?",
+    "این چیست؟"
+  ],
+  [
+    "Glad you asked! This is a gateway. You will find gateways in the entire System. Every gateway will quickly send you to a different sector or a different place in the same sector.",
+    "این یک دروازه است. دروازه‌ها تو را به منطقه یا مکان دیگری منتقل می‌کنند."
+  ],
+  [
+    "This gateway leads to the Hub, a special sector that connects the other sectors of the System.",
+    "این دروازه به مرکز ارتباط مناطق می‌رود."
+  ],
+  [
+    "However, there’s a catch!",
+    "اما یک نکته مهم هست!"
+  ],
+  [
+    "Most gateways need electrons to work, so make sure to pick up as many as you can! And that’s not enough, gateways only recognize electrons you have saved.",
+    "بیشتر دروازه‌ها به الکترون نیاز دارند. الکترون‌ها را جمع و ذخیره کن."
+  ],
+  [
+    "So if a gateway needs 8 electrons, you need to have collected 8 electrons in total and have them saved in a save zone. Talk to Save Zone Helper to learn more.",
+    "اگر دروازه هشت الکترون لازم دارد، باید هشت الکترون جمع و در محل ذخیره ثبت کنی."
+  ],
+  [
+    "8 electrons for a single gateway usage? What a rip-off! What if I run out of electrons?",
+    "هشت الکترون برای یک دروازه؟ اگر الکترون‌هایم تمام شوند چه؟"
+  ],
+  [
+    "Haha, don’t worry. You don’t need to “pay” with electrons. You get to keep all your electrons, you just need to have them.",
+    "نگران نباش. الکترون‌ها مصرف نمی‌شوند. فقط باید تعداد کافی داشته باشی."
+  ],
+  [
+    "Enjoy your travels!",
+    "سفر خوبی داشته باشی!"
+  ]
+]

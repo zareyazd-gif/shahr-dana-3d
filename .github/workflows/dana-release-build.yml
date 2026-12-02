@@ -39,7 +39,7 @@ jobs:
         with:
           name: dana-release-source-proof
           path: proof/
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error
       - name: Fetch Luanti engine
         run: |
@@ -54,7 +54,12 @@ jobs:
         run: |
           set -euxo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends lua5.1
+          sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg
+          python3 education/generate_guide_audio.py education/mods/dana_education
+          lua5.1 education/test_budget_runtime.lua
+          lua5.1 education/test_event_challenge.lua
+          cp education/GUIDE-AUDIO.md proof/guide-audio-provenance.txt
+          sha256sum education/mods/dana_education/sounds/dana_guide_fa.ogg > proof/guide-audio-sha256.txt
           cp -a education/mods/dana_education engine/games/glitch/mods/
           python3 - <<'PY'
           from pathlib import Path
@@ -175,7 +180,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 3'))
+          p.write_text(s.replace(a,a+' + 4'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua
@@ -214,6 +219,8 @@ jobs:
                   names = set(assets.namelist())
                   assert 'games/glitch/game.conf' in names
                   assert 'builtin/mainmenu/tab_dana.lua' in names
+                  assert 'games/glitch/mods/dana_education/sounds/dana_guide_fa.ogg' in names
+                  assert 'games/glitch/mods/dana_education/lands.lua' in names
                   assert b'tab_dana.lua' in assets.read('builtin/mainmenu/init.lua')
                   count = 0
                   for f in root.rglob('*'):
@@ -249,11 +256,13 @@ jobs:
             proof/signing-status.txt
             proof/apk-*.txt
             proof/embedded-game-verification.txt
+            proof/guide-audio-provenance.txt
+            proof/guide-audio-sha256.txt
             proof/original-game-integrity.txt
             proof/engine-packaging.patch
             proof/gradle-build.log
             proof/SHA256SUMS.txt
             proof/*-commit.txt
             proof/luanti-submodules.txt
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error

@@ -22,6 +22,8 @@ local function read_shared(today)
     end
 end
 local function save()
+    -- Merge a more recent shared value before writing; never rewind a same-day ledger.
+    read_shared(day())
     storage:set_string("budget_day",state.day)
     storage:set_float("budget_used",state.used)
     if shared_path then
@@ -41,15 +43,17 @@ local function stop(message)
     mt.request_shutdown(message or "زمان بازی امروز تمام شد. فردا دوباره بازی کن.", false, 0)
 end
 local pending = 0
+local joined = false
 mt.register_on_joinplayer(function()
     if stopped then return end
+    joined = true
     local today = day()
     read_shared(today)
     if budget.advance(state,today,0) then stop(); return end
     if not save() then stop("ذخیره زمان بازی ممکن نیست. دوباره برنامه را باز کن.") end
 end)
 mt.register_globalstep(function(dt)
-    if stopped or #mt.get_connected_players()==0 then return end
+    if stopped or not joined or #mt.get_connected_players()==0 then return end
     local today = day()
     if state.day ~= today then
         read_shared(today)
@@ -70,4 +74,8 @@ mt.register_globalstep(function(dt)
         if not save() then stop("ذخیره زمان بازی ممکن نیست. دوباره برنامه را باز کن.") end
     end
 end)
-mt.register_on_shutdown(save)
+mt.register_on_shutdown(function()
+    -- A world opened and closed before a player joins must not overwrite
+    -- the shared device ledger with stale world-local metadata.
+    if joined then save() end
+end)

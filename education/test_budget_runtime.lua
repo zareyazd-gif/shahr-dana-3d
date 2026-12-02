@@ -65,6 +65,17 @@ shared_step(1)
 assert(shared_stops==1)
 sboot(2)
 assert(shared_stops==2)
+-- Loading a third, unused world and shutting down before joining cannot
+-- replace the ledger or consume time; simulate a fresh world.
+worlds[3]={}
+active=3
+local before=writes
+assert(loadfile("education/mods/dana_education/budget_runtime.lua"))(smt,budget)
+shared_step(50)
+shared_shutdown()
+assert(writes==before and not worlds[3].budget_used)
+sboot(3)
+assert(shared_stops==3)
 io.open=real_open
 real_remove(shared)
 print("PASS: shared device budget across two worlds, restart, and throttled writes")

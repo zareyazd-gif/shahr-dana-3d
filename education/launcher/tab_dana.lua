@@ -64,8 +64,13 @@ return {
         local form = "style_type[button;bgcolor=#254C65;textcolor=#FFFFFF]" ..
             "style[dana_play;bgcolor=#237A52;textcolor=#FFFFFF]" ..
             "box[0.4,0.3;14.7,6.2;#102D42F5]" ..
-            "label[5.6,0.7;شهر دانا سه‌بعدی]" ..
+            "box[0.6,0.5;14.3,1.0;#1C5367]" ..
+            "label[5.6,0.85;شهر دانا سه‌بعدی]" ..
             "label[0.85,1.35;انتخاب بازیکن]"
+        if defaulttexturedir then
+            form = form .. "image[13.3,0.55;0.85,0.85;" .. esc(defaulttexturedir .. DIR_DELIM .. "dana_robot_face.png") .. "]"
+        end
+        form = form .. "style[dana_slot_" .. slot .. ";bgcolor=#217B86;textcolor=#FFFFFF]"
         for i = 1,3 do
             local label = (slot == i and "● " or "") .. display_name(i)
             form = form .. "button[" .. (0.85 + (i-1)*4.65) ..
@@ -102,6 +107,11 @@ return {
                 mm_game_theme.clear_single("header")
                 mm_game_theme.clear_single("footer")
                 core.set_topleft_text("")
+                if defaulttexturedir then
+                    core.set_background("background", defaulttexturedir .. DIR_DELIM .. "dana_menu_background.png")
+                    mm_game_theme.clear_single("overlay")
+                    core.set_clouds(false)
+                end
             else
                 mm_game_theme.set_engine(true)
             end

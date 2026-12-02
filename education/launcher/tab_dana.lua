@@ -61,7 +61,9 @@ return {
     caption = "شهر دانا",
     cbf_formspec = function()
         local esc = core.formspec_escape
-        local form = "box[0.4,0.3;14.7,6.2;#16384DDD]" ..
+        local form = "style_type[button;bgcolor=#254C65;textcolor=#FFFFFF]" ..
+            "style[dana_play;bgcolor=#237A52;textcolor=#FFFFFF]" ..
+            "box[0.4,0.3;14.7,6.2;#102D42F5]" ..
             "label[5.6,0.7;شهر دانا سه‌بعدی]" ..
             "label[0.85,1.35;انتخاب بازیکن]"
         for i = 1,3 do
@@ -94,7 +96,15 @@ return {
     on_change = function(event)
         if event == "ENTER" then
             local game = pkgmgr.find_by_gameid("glitch")
-            if game then mm_game_theme.set_game(game) else mm_game_theme.set_engine(true) end
+            if game then
+                mm_game_theme.set_game(game)
+                -- Keep game music/background, but hide upstream branding in this launcher.
+                mm_game_theme.clear_single("header")
+                mm_game_theme.clear_single("footer")
+                core.set_topleft_text("")
+            else
+                mm_game_theme.set_engine(true)
+            end
         end
     end,
 }

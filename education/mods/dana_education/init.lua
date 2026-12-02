@@ -509,6 +509,9 @@ end)
 
 -- Only enable the local budget on the real singleplayer engine.
 if mt.is_singleplayer and mt.is_singleplayer() then
+    if mt.register_entity and mt.add_entity and mt.get_connected_players and mt.get_node_or_nil and mt.register_on_shutdown then
+        dofile(modpath .. "/robot_companion.lua").install(mt,open_guide)
+    end
     assert(loadfile(modpath .. "/budget_runtime.lua"))(mt, dofile(modpath .. "/budget.lua"))
     if mt.settings and mt.chat_send_player then reminders.install(mt) end
 end

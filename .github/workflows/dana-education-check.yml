@@ -38,6 +38,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg
           python3 education/generate_guide_audio.py education/mods/dana_education
+          python3 education/fetch_quran_audio.py education/mods/dana_education > /tmp/dana-quran-provenance.json
           luac5.1 -p education/mods/dana_education/init.lua
           luac5.1 -p education/launcher/tab_dana.lua
           lua5.1 education/launcher/test_launcher.lua
@@ -49,6 +50,13 @@ jobs:
         with:
           name: dana-persian-guide-audio
           path: education/mods/dana_education/sounds/dana_guide_fa.ogg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dana-quran-listening-review
+          path: |
+            education/mods/dana_education/sounds/dana_quran_*.ogg
+            /tmp/dana-quran-provenance.json
           if-no-files-found: error
       - name: Test question flow without modifying the game
         run: |

@@ -294,3 +294,29 @@ assert(receive(e,forms.e,{dana_guide_speak=true}))
 leave(e)
 assert(plays==3 and stops==3)
 print("PASS: optional local Persian speech, replay cleanup, leave and stale-form safety")
+
+-- Listening does not alter points and stale/forged forms cannot start other modes.
+local clips={}
+minetest.sound_play=function(clip,spec)
+    assert(spec.to_player=="e" and not spec.loop)
+    clips[#clips+1]=clip
+    return #clips
+end
+assert(api.open_menu(e))
+assert(receive(e,forms.e,{dana_quran=true}))
+local listening=forms.e
+assert(bodies.e:find("تلاوت قرآن",1,true))
+assert(bodies.e:find("dana_fatiha",1,true))
+assert(bodies.e:find("dana_ikhlas",1,true))
+assert(#clips==0)
+assert(receive(e,listening,{dana_fatiha=true}))
+assert(clips[1]=="dana_quran_fatiha")
+assert(receive(e,listening,{dana_ikhlas=true}))
+assert(clips[2]=="dana_quran_ikhlas")
+assert(receive(e,listening,{dana_quran_stop=true}))
+assert(receive(e,listening,{dana_start=true}))
+assert(forms.e==listening)
+assert(receive(e,listening,{dana_quran_back=true}))
+assert(receive(e,listening,{dana_fatiha=true}))
+assert(#clips==2 and api.get_progress(e).points==0)
+print("PASS: optional Quran listening, exclusive playback, stop, stale form and no score change")

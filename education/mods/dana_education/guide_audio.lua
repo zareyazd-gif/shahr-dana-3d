@@ -3,8 +3,10 @@ local M={}
 function M.new(mt,modpath)
     local self={}
     local handles={}
-    local clip="dana_guide_fa"
-    function self.available()
+    local allowed={dana_guide_fa=true,dana_quran_fatiha=true,dana_quran_ikhlas=true}
+    function self.available(clip)
+        clip=clip or "dana_guide_fa"
+        if not allowed[clip] then return false end
         if not mt.sound_play or not mt.sound_stop then return false end
         local f=io.open(modpath.."/sounds/"..clip..".ogg","rb")
         if not f then return false end
@@ -16,8 +18,9 @@ function M.new(mt,modpath)
         handles[name]=nil
         if h and mt.sound_stop then pcall(mt.sound_stop,h) end
     end
-    function self.play(name)
-        if not self.available() then return false end
+    function self.play(name,clip)
+        clip=clip or "dana_guide_fa"
+        if not self.available(clip) then return false end
         self.stop(name)
         local ok,h=pcall(mt.sound_play,clip,{to_player=name,gain=0.8,loop=false})
         if not ok or not h then return false end

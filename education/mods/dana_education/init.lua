@@ -220,7 +220,8 @@ local function open_menu(player)
     local form = "formspec_version[4]size[15,9]" ..
         "box[0.35,0.35;14.3,1;#25495F]" ..
         "label[0.65,0.8;شهر دانا | آموزش]" ..
-        "label[8,0.8;نسخه آزمایشی]" ..
+        "label[7.1,0.8;نسخه آزمایشی]" ..
+        "button[10.9,0.43;3.5,0.8;dana_quran;تلاوت قرآن]" ..
         "box[0.4,1.65;6.7,2.15;#16384D]" ..
         "label[0.75,2.05;" .. esc("پاسخ درست: " .. progress.answered .. " از " .. progress.total) .. "]" ..
         "label[0.75,2.7;" .. esc("ستاره: " .. progress.points) .. "]" ..
@@ -279,6 +280,27 @@ local function open_guide(player)
         (s.next_stage and ("button[5.05,7.1;4.8,0.95;dana_guide_next;" .. esc(next_button) .. "]") or "") ..
         "button_exit[10.05,7.1;4.55,0.95;close;بازگشت به بازی]"
     mt.show_formspec(name, menu_sessions[name], form)
+    return true
+end
+-- Separate listening screen, no points or autoplay. Missing assets are explicit.
+local function open_quran(player)
+    if not player or not player.get_player_name then return false end
+    local name=player:get_player_name()
+    guide_audio.stop(name)
+    sessions[name]=nil
+    challenges[name]=nil
+    serial=serial+1
+    menu_sessions[name]=menu_form..":quran:"..serial
+    local form="formspec_version[4]size[13,7.5]" ..
+        "box[0.4,0.4;12.2,0.9;#25495F]label[0.7,0.85;تلاوت قرآن]" ..
+        "label[0.7,1.8;قاری: عاقب عزیز | روایت حفص از عاصم]" ..
+        "label[0.7,2.4;فقط برای شنیدن و تمرین؛ بدون امتیاز و زمان‌سنج مسابقه]" ..
+        (guide_audio.available("dana_quran_fatiha") and "button[0.7,3;5.5,1;dana_fatiha;پخش سوره حمد]" or "label[0.7,3.5;صوت حمد موجود نیست]") ..
+        (guide_audio.available("dana_quran_ikhlas") and "button[6.7,3;5.5,1;dana_ikhlas;پخش سوره توحید]" or "label[6.7,3.5;صوت توحید موجود نیست]") ..
+        "button[3.8,4.35;5.4,0.9;dana_quran_stop;توقف صدا]" ..
+        "button[0.7,5.75;5.5,0.95;dana_quran_back;منوی آموزش]" ..
+        "button_exit[6.7,5.75;5.5,0.95;close;بازگشت به بازی]"
+    mt.show_formspec(name,menu_sessions[name],form)
     return true
 end
 local function open_reminders(player, message)
@@ -347,6 +369,11 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         local name = player:get_player_name()
         if menu_sessions[name] ~= form then return true end
         if fields.quit or fields.close then guide_audio.stop(name); menu_sessions[name] = nil
+        elseif form:sub(1, #menu_form + 7) == menu_form .. ":quran:" then
+            if fields.dana_quran_back then open_menu(player)
+            elseif fields.dana_quran_stop then guide_audio.stop(name)
+            elseif fields.dana_fatiha then guide_audio.play(name,"dana_quran_fatiha")
+            elseif fields.dana_ikhlas then guide_audio.play(name,"dana_quran_ikhlas") end
         elseif form:sub(1, #menu_form + 8) == menu_form .. ":badges:" then
             if fields.dana_badges_back then open_menu(player) end
         elseif form:sub(1, #menu_form + 11) == menu_form .. ":reminders:" then
@@ -370,6 +397,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         elseif fields.dana_start then open_practice(player)
         elseif fields.dana_stage then dana_education.open_next_stage(player)
         elseif fields.dana_guide then open_guide(player)
+        elseif fields.dana_quran then open_quran(player)
         elseif fields.dana_reminders then open_reminders(player)
         elseif fields.dana_round then dana_education.open_round(player)
         elseif fields.dana_badges then open_badges(player)

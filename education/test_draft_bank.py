@@ -11,7 +11,7 @@ class DraftTests(unittest.TestCase):
         paths = sorted((ROOT / "bank").glob("grade2-*.csv"))
         rows, counts = collect(paths)
         self.assertGreaterEqual(counts["ریاضی"], 178)
-        self.assertGreaterEqual(counts["علوم"], 52)
+        self.assertGreaterEqual(counts["علوم"], 100)
         self.assertGreaterEqual(counts["فارسی"], 70)
         self.assertGreaterEqual(counts["املا"], 70)
         self.assertGreaterEqual(counts["قرآن"], 30)

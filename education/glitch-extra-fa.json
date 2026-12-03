@@ -280,5 +280,335 @@
       "Falling Bit Spawner",
       "سازنده بیت سقوط‌کننده"
     ]
+  ],
+  "glitch_abilities": [
+    [
+      "Ability gained:",
+      "توانایی به دست آمد:"
+    ],
+    [
+      "Ability lost:",
+      "توانایی از دست رفت:"
+    ],
+    [
+      "Give/remove yourself an ability or list abilities",
+      "افزودن یا حذف توانایی خود یا نمایش فهرست توانایی‌ها"
+    ],
+    [
+      "(add <ability>) | (remove <ability>) | list",
+      "(add <ability>) | (remove <ability>) | list"
+    ],
+    [
+      "No player.",
+      "بازیکنی وجود ندارد."
+    ],
+    [
+      "All abilities added.",
+      "همه توانایی‌ها اضافه شدند."
+    ],
+    [
+      "All abilities removed.",
+      "همه توانایی‌ها حذف شدند."
+    ],
+    [
+      "Unknown ability.",
+      "توانایی ناشناخته است."
+    ],
+    [
+      "No abilities.",
+      "توانایی وجود ندارد."
+    ],
+    [
+      "Super Slope Sliding",
+      "حرکت روی شیب بلند"
+    ],
+    [
+      "Can slide up tall slopes",
+      "می‌توانی از شیب‌های بلند بالا بروی"
+    ],
+    [
+      "Sliding",
+      "حرکت روی زمین"
+    ],
+    [
+      "Can slide on flat ground and small slopes",
+      "می‌توانی روی زمین صاف و شیب کم حرکت کنی"
+    ],
+    [
+      "Press Forward/Backward/Left/Right key",
+      "کلیدهای جلو، عقب، چپ و راست را فشار بده"
+    ],
+    [
+      "Power-Sliding",
+      "حرکت سریع"
+    ],
+    [
+      "Can use small speed boosts on the floor",
+      "می‌توانی روی زمین سرعت بگیری"
+    ],
+    [
+      "Hold down Aux1 and press Forward",
+      "کلید کمکی را نگه دار و به جلو حرکت کن"
+    ],
+    [
+      "Climbing",
+      "صعود"
+    ],
+    [
+      "Can climb at certain places",
+      "می‌توانی در مکان‌های مشخص بالا بروی"
+    ],
+    [
+      "Press Jump to climb up; press Sneak key to climb down",
+      "برای بالا رفتن پرش و برای پایین آمدن خم شدن را فشار بده"
+    ],
+    [
+      "Launching",
+      "پرتاب"
+    ],
+    [
+      "Can use launchpads",
+      "می‌توانی از سکوهای پرتاب استفاده کنی"
+    ],
+    [
+      "Hold down Aux1 or Jump key on a launchpad",
+      "روی سکوی پرتاب کلید کمکی یا پرش را نگه دار"
+    ]
+  ],
+  "glitch_editor": [
+    [
+      "Editor Mode",
+      "حالت ویرایش"
+    ],
+    [
+      "Entity Remover",
+      "حذف‌کننده موجودات"
+    ],
+    [
+      "This can only be used in Editor Mode!",
+      "فقط در حالت ویرایش قابل استفاده است!"
+    ]
+  ],
+  "glitch_inventory_formspec": [
+    [
+      "Electrons",
+      "الکترون‌ها"
+    ],
+    [
+      "Total: @1/@2",
+      "مجموع: @1 از @2"
+    ],
+    [
+      "Total: @1+@2/@3",
+      "مجموع: @1 به‌علاوه @2 از @3"
+    ],
+    [
+      "This sector: @1/@2",
+      "این منطقه: @1 از @2"
+    ],
+    [
+      "This sector: @1+@2/@3",
+      "این منطقه: @1 به‌علاوه @2 از @3"
+    ],
+    [
+      "Abilities",
+      "توانایی‌ها"
+    ],
+    [
+      "(Usage: @1)",
+      "(روش استفاده: @1)"
+    ],
+    [
+      "None",
+      "هنوز توانایی نداری"
+    ]
+  ],
+  "glitch_nodeboxes": [
+    [
+      "Solid Slab (grid style)",
+      "صفحه جامد (شبکه‌ای)"
+    ],
+    [
+      "Solid Slab (flat style)",
+      "صفحه جامد (صاف)"
+    ],
+    [
+      "Solid Slab (tile style)",
+      "صفحه جامد (کاشی‌دار)"
+    ],
+    [
+      "Seethrough Slab",
+      "صفحه شفاف"
+    ],
+    [
+      "Solid Small Slope (grid style)",
+      "شیب کوتاه جامد (شبکه‌ای)"
+    ],
+    [
+      "Solid Elevated Small Slope (grid style)",
+      "شیب کوتاه مرتفع جامد (شبکه‌ای)"
+    ],
+    [
+      "Solid Tall Slope (grid style)",
+      "شیب بلند جامد (شبکه‌ای)"
+    ],
+    [
+      "Solid Small Slope (flat style)",
+      "شیب کوتاه جامد (صاف)"
+    ],
+    [
+      "Solid Elevated Small Slope (flat style)",
+      "شیب کوتاه مرتفع جامد (صاف)"
+    ],
+    [
+      "Solid Tall Slope (flat style)",
+      "شیب بلند جامد (صاف)"
+    ],
+    [
+      "Solid Small Slope (tile style)",
+      "شیب کوتاه جامد (کاشی‌دار)"
+    ],
+    [
+      "Solid Elevated Small Slope (tile style)",
+      "شیب کوتاه مرتفع جامد (کاشی‌دار)"
+    ],
+    [
+      "Solid Tall Slope (tile style)",
+      "شیب بلند جامد (کاشی‌دار)"
+    ],
+    [
+      "Seethrough Slope",
+      "شیب شفاف"
+    ],
+    [
+      "Seethrough Elevated Small Slope",
+      "شیب کوتاه مرتفع شفاف"
+    ],
+    [
+      "Seethrough Tall Slope",
+      "شیب بلند شفاف"
+    ]
+  ],
+  "glitch_nodes": [
+    [
+      "Solid (Grid Style)",
+      "جامد (شبکه‌ای)"
+    ],
+    [
+      "Solid (Flat Style)",
+      "جامد (صاف)"
+    ],
+    [
+      "Solid (Concentric Style)",
+      "جامد (حلقه‌های هم‌مرکز)"
+    ],
+    [
+      "Solid (Tile Style)",
+      "جامد (کاشی‌دار)"
+    ],
+    [
+      "Seethrough",
+      "شفاف"
+    ],
+    [
+      "Gateway",
+      "دروازه"
+    ],
+    [
+      "Resetter",
+      "بازگرداننده"
+    ],
+    [
+      "Resetter (no blackout)",
+      "بازگرداننده (بدون تاریکی)"
+    ],
+    [
+      "Invisible Barrier",
+      "مانع نامرئی"
+    ],
+    [
+      "System Node",
+      "بلوک سامانه"
+    ],
+    [
+      "Cable",
+      "کابل"
+    ],
+    [
+      "Cable (not climbable)",
+      "کابل (غیرقابل صعود)"
+    ],
+    [
+      "Cable (no jump)",
+      "کابل (بدون پرش)"
+    ],
+    [
+      "Cable (no jump, not climbable)",
+      "کابل (بدون پرش و صعود)"
+    ],
+    [
+      "Cable Connector",
+      "اتصال کابل"
+    ],
+    [
+      "Cable Connector (no jump)",
+      "اتصال کابل (بدون پرش)"
+    ],
+    [
+      "Weak Bouncer",
+      "جهش‌دهنده ضعیف"
+    ],
+    [
+      "Full Bouncer",
+      "جهش‌دهنده معمولی"
+    ],
+    [
+      "Super Bouncer",
+      "جهش‌دهنده قوی"
+    ],
+    [
+      "Launchpad",
+      "سکوی پرتاب"
+    ],
+    [
+      "Lamp",
+      "چراغ"
+    ],
+    [
+      "Darkness",
+      "تاریکی"
+    ],
+    [
+      "Save Zone",
+      "محل ذخیره"
+    ],
+    [
+      "Save Zone Block",
+      "بلوک محل ذخیره"
+    ],
+    [
+      "White Noise",
+      "نویز سفید"
+    ],
+    [
+      "White Noise (temporary)",
+      "نویز سفید (موقت)"
+    ],
+    [
+      "White Noise (ceiling)",
+      "نویز سفید (سقف)"
+    ],
+    [
+      "White Noise (non-glowing)",
+      "نویز سفید (بدون درخشش)"
+    ],
+    [
+      "White Noise (movethrough)",
+      "نویز سفید (قابل عبور)"
+    ],
+    [
+      "Rainbow Noise",
+      "نویز رنگین‌کمانی"
+    ]
   ]
 }

@@ -1,9 +1,12 @@
-"""Validate full Persian coverage for selected pinned upstream text domains."""
+"""Validate complete Persian coverage of every pinned upstream Glitch text domain."""
 import json, re, sys
 from pathlib import Path
 
 def apply(root):
     data = json.loads(Path(__file__).with_name("glitch-extra-fa.json").read_text(encoding="utf-8"))
+    data["glitch_dialog"] = json.loads(Path(__file__).with_name("glitch-dialog-fa.json").read_text(encoding="utf-8"))
+    domains = {p.stem for p in (root / "mods").glob("*/locale/*.pot")}
+    assert set(data) == domains, (sorted(domains-set(data)), sorted(set(data)-domains))
     planned = []
     for domain, rows in data.items():
         locale = root / "mods" / domain / "locale"

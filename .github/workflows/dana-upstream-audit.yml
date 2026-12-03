@@ -13,6 +13,7 @@ on:
       - 'education/rtl/persian_readonly_wrap.h'
       - 'education/patch_glitch_locale.py'
       - 'education/glitch-extra-fa.json'
+      - 'education/glitch-dialog-fa.json'
       - 'education/mods/dana_education/lands.lua'
 permissions:
   contents: read
@@ -63,7 +64,7 @@ jobs:
           assert set(mapped)<=available, set(mapped)-available
           print("PASS: eight regions mapped to existing upstream level IDs:",mapped)
           PY
-      - name: Validate complete selected Persian catalogs
+      - name: Validate all original Glitch Persian catalogs
         run: |
           python3 education/patch_glitch_locale.py upstream
       - name: Verify touch adapter against exact Luanti source without compiling

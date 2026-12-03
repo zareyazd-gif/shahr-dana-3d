@@ -162,5 +162,657 @@
   [
     "Enjoy your travels!",
     "سفر خوبی داشته باشی!"
+  ],
+  [
+    "As I said, this goes down the Void. If you go down there, it’s over. You’re lost forever. You’re nothing. Be glad you glitched … I mean, translocated out at the last moment, that would have been certain doom.",
+    "همان‌طور که گفتم، این لوله به خلأ می‌رود. اگر پایین بیفتی، دیگر راه بازگشت نداری. خوش‌شانس بودی که در آخرین لحظه به جای دیگری منتقل شدی."
+  ],
+  [
+    "The User calls us “zombie processes”. We used to be normal routines the User launched many quadrillions of cycles ago and we were supposed to die since we did our job, but due to a flaw in programming we haven’t been killed yet. Since then, the System ignores us, so we just wander around the System, aimlessly. But we don’t like the word “zombie process” so we call ourselves helpers, because we couldn’t help ourselves to stay alive.",
+    "کاربر ما را فرایندهای زامبی می‌نامد. مدت‌ها پیش وظیفه‌ای داشتیم و باید پس از پایان آن متوقف می‌شدیم، اما به دلیل اشتباه برنامه‌نویسی هنوز فعال هستیم. سامانه دیگر به ما توجه نمی‌کند و در آن سرگردانیم. ترجیح می‌دهیم نام خودمان را راهنما بگذاریم."
+  ],
+  [
+    "That pun is terrible.",
+    "چه شوخی عجیبی!"
+  ],
+  [
+    "Heh, still better than “zombie process”. But we really like to help, too. We actually feel very alive and kicking, and we’re definitely not going after your brains.",
+    "از نام فرایند زامبی بهتر است! ما واقعاً دوست داریم کمک کنیم و هنوز پرانرژی هستیم."
+  ],
+  [
+    "What brain?",
+    "کدام مغز؟"
+  ],
+  [
+    "That’s the joke!",
+    "نکته شوخی همین است!"
+  ],
+  [
+    "To use a gateway, hold down the Aux1 key while you’re above it. If you don’t know what the Aux1 key is, remember you can set it in your controls configuration.",
+    "برای استفاده از دروازه، وقتی بالای آن هستی کلید کمکی را نگه دار. می‌توانی کلید کمکی را در تنظیمات کنترل‌ها مشخص کنی."
+  ],
+  [
+    "Oh my! A visitor! I’m so excited to tell you about this device. Did you collect some electrons yet? You know, those blue rotating thingies?",
+    "چه خوب، یک مهمان! دوست دارم درباره این دستگاه برایت توضیح بدهم. از آن الکترون‌های آبی و چرخان جمع کرده‌ای؟"
+  ],
+  [
+    "Because if you carry electrons with you, you need to save them, or else you risk losing them! Just move inside the savezone and all your electrons will be saved.",
+    "باید الکترون‌هایی را که جمع کرده‌ای ذخیره کنی تا از دست نروند. وارد محل ذخیره شو تا همه ثبت شوند."
+  ],
+  [
+    "What happens if I don’t save my electrons?",
+    "اگر الکترون‌هایم را ذخیره نکنم چه می‌شود؟"
+  ],
+  [
+    "Whenever you have a position overflow, you will lose all electrons you haven’t saved yet. Also, gateways require your electrons to be saved, but Gateway Helper knows more.",
+    "اگر از محدوده مجاز خارج شوی، الکترون‌های ذخیره‌نشده را از دست می‌دهی. دروازه‌ها هم به الکترون ذخیره‌شده نیاز دارند. راهنمای دروازه بیشتر می‌داند."
+  ],
+  [
+    "I think I still have a question.",
+    "فکر کنم هنوز سؤالی دارم."
+  ],
+  [
+    "How many electrons do I have?",
+    "چند الکترون دارم؟"
+  ],
+  [
+    "What’s a position overflow?",
+    "خروج از محدوده یعنی چه؟"
+  ],
+  [
+    "What’s a gateway?",
+    "دروازه چیست؟"
+  ],
+  [
+    "Nevermind, that’s all! Bye.",
+    "نه، همین بود. خداحافظ!"
+  ],
+  [
+    "When you collect an electron or you’re at a save zone or gateway, your electron counter is shown. The big blue number is the number of electrons that are safe. You will never lose them. The small gray number shows the number of additional electrons you’ve collected but did not save yet. If you have a position overflow, they’re gone and you must collect them again.",
+    "هنگام جمع‌آوری الکترون یا نزدیک محل ذخیره و دروازه، شمارنده را می‌بینی. عدد بزرگ آبی، الکترون‌های ذخیره‌شده و عدد کوچک خاکستری، الکترون‌های ذخیره‌نشده را نشان می‌دهد. اگر از محدوده خارج شوی، باید الکترون‌های ذخیره‌نشده را دوباره جمع کنی."
+  ],
+  [
+    "You can also see your electrons in your inventory menu.",
+    "تعداد الکترون‌ها را در منوی دارایی‌ها هم می‌بینی."
+  ],
+  [
+    "The System does not allow the position value of entities to go outside certain boundaries. If this happens, your position will be reset to its initial state within this sector.",
+    "سامانه اجازه نمی‌دهد موقعیت موجودات از محدوده مشخص خارج شود. در این صورت به نقطه آغازین همین منطقه بازمی‌گردی."
+  ],
+  [
+    "What does that mean?",
+    "یعنی چه؟"
+  ],
+  [
+    "If you fall into the abyss, you get reset to where you started.",
+    "اگر در فضای خالی سقوط کنی، به نقطه شروع برمی‌گردی."
+  ],
+  [
+    "Don’t ask me! Ask Gateway Helper over there. It will help you.",
+    "از راهنمای دروازه در آنجا بپرس. کمکت می‌کند."
+  ],
+  [
+    "Greetings, wanderer! You have arrived at the Powerslide Sector. The energies that flow through this place will make you stronger.",
+    "سلام، ماجراجو! به منطقه حرکت سریع رسیده‌ای. انرژی اینجا تو را قوی‌تر می‌کند."
+  ],
+  [
+    "You will be able to pick up the Powerslide ability here.",
+    "در اینجا می‌توانی توانایی حرکت سریع را به دست آوری."
+  ],
+  [
+    "With Powerslide, you can dash forwards really quick and will be able to cross gaps.",
+    "با حرکت سریع می‌توانی با سرعت به جلو بروی و از شکاف‌ها عبور کنی."
+  ],
+  [
+    "Just be sure to be on solid ground, then push yourself forwards with all your force. It works best on flat ground.",
+    "مطمئن شو روی زمین محکم هستی و با تمام نیرو به جلو برو. این توانایی روی زمین صاف بهتر عمل می‌کند."
+  ],
+  [
+    "Once you got the Powerslide ability, use it this way: First hold down Aux1, then press Forward.",
+    "پس از گرفتن توانایی حرکت سریع، کلید کمکی را نگه دار و کلید حرکت به جلو را فشار بده."
+  ],
+  [
+    "A status icon at the bottom will show whenever a powerslide is available. (You can disable the status icon in the game settings.)",
+    "وقتی حرکت سریع ممکن باشد، نشانی در پایین صفحه دیده می‌شود. می‌توانی آن را در تنظیمات بازی غیرفعال کنی."
+  ],
+  [
+    "With Powerslide, you can dash forwards really fast.",
+    "با حرکت سریع می‌توانی با سرعت زیاد به جلو بروی."
+  ],
+  [
+    "Hold down Aux1 and press Forward to powerslide.",
+    "برای حرکت سریع، کلید کمکی را نگه دار و به جلو حرکت کن."
+  ],
+  [
+    "Greetings, wanderer! You have arrived at the SSSS! The Super Slope Sliding Sector. The energies that flow through this place will make you stronger.",
+    "سلام، ماجراجو! به منطقه حرکت روی شیب‌های بلند خوش آمدی. انرژی اینجا تو را قوی‌تر می‌کند."
+  ],
+  [
+    "You will be able to pick up the Super Slope Sliding ability here.",
+    "در اینجا می‌توانی توانایی بالا رفتن از شیب‌های بلند را به دست آوری."
+  ],
+  [
+    "With Super Slope Sliding, you can slide up tall slopes with ease.",
+    "با این توانایی به‌آسانی از شیب‌های بلند بالا می‌روی."
+  ],
+  [
+    "Greetings, wanderer! You have arrived at the Climbing Sector. The energies that flow through this place will make you stronger.",
+    "سلام، ماجراجو! به منطقه صعود خوش آمدی. انرژی اینجا تو را قوی‌تر می‌کند."
+  ],
+  [
+    "You will be able to pick up the Climbing ability here.",
+    "اینجا می‌توانی توانایی صعود را به دست آوری."
+  ],
+  [
+    "With Climb, you will automatically grab onto cables and climb them in any direction. But beware: On some cables, you are unable to climb upwards. Think before you climb!",
+    "با توانایی صعود، خودکار به کابل‌ها می‌چسبی و در جهت‌های مختلف حرکت می‌کنی. از بعضی کابل‌ها نمی‌توانی بالا بروی؛ پس اول مسیر را بررسی کن."
+  ],
+  [
+    "Press Jump to climb up and Sneak or Aux1 to climb down.",
+    "برای بالا رفتن کلید پرش و برای پایین آمدن کلید خم شدن یا کلید کمکی را فشار بده."
+  ],
+  [
+    "With Climb, you can climb on cables in any direction. But remember: On some cables, you are unable to climb upwards.",
+    "با توانایی صعود از کابل‌ها در جهت‌های مختلف حرکت می‌کنی. به یاد داشته باش که از بعضی کابل‌ها نمی‌توانی بالا بروی."
+  ],
+  [
+    "Greetings, wanderer! You have arrived at the Launch Sector. The energies that flow through this place will make you stronger.",
+    "سلام، ماجراجو! به منطقه پرتاب خوش آمدی. انرژی اینجا تو را قوی‌تر می‌کند."
+  ],
+  [
+    "You will be able to pick up the Launching ability here.",
+    "اینجا می‌توانی توانایی پرتاب را به دست آوری."
+  ],
+  [
+    "With Launching, you can use the yellow launchpads to launch upwards. Whee!",
+    "با توانایی پرتاب، سکوهای زرد تو را به بالا می‌فرستند. چه هیجان‌انگیز!"
+  ],
+  [
+    "Press Jump or Aux1 while on a launchpad to use it.",
+    "روی سکوی پرتاب، کلید پرش یا کلید کمکی را فشار بده."
+  ],
+  [
+    "What is this strange distortion?",
+    "این تغییر شکل عجیب چیست؟"
+  ],
+  [
+    "Oh, this? Don’t worry about it, it’s a perfectly normal and expected behavior.",
+    "این را می‌گویی؟ نگران نباش، رفتاری کاملاً عادی است."
+  ],
+  [
+    "Let’s be real: Is that a glitch?",
+    "راستش را بگو، این یک اختلال است؟"
+  ],
+  [
+    "No, no, no, you don’t understand. It’s not a glitch, it’s a feature! Trust me!",
+    "نه، درست متوجه نشده‌ای. این اختلال نیست؛ یک قابلیت است! به من اعتماد کن."
+  ],
+  [
+    "What’s the purpose of that “feature”?",
+    "این قابلیت چه کاربردی دارد؟"
+  ],
+  [
+    "Oh, that’s a well-guarded secret. But it’s A-MAZE-ING, trust me! If you grab a LOT of electrons, you might find out.",
+    "راز مهمی است، اما شگفت‌انگیز است! اگر الکترون‌های زیادی جمع کنی، شاید بفهمی."
+  ],
+  [
+    "Will it help me to finally get out of this place?",
+    "کمک می‌کند از اینجا خارج شوم؟"
+  ],
+  [
+    "Absolutely! A-MAZE-ING!",
+    "حتماً! شگفت‌انگیز است!"
+  ],
+  [
+    "(Why do I have a bad feeling about this?)",
+    "چرا احساس خوبی درباره این موضوع ندارم؟"
+  ],
+  [
+    "A-MAZE-ING! You have so many shiny electrons. Go forth, and follow your destiny.",
+    "شگفت‌انگیز است! الکترون‌های درخشان زیادی داری. برو و مسیرت را دنبال کن."
+  ],
+  [
+    "I have a bad feeling about this.",
+    "احساس خوبی درباره این موضوع ندارم."
+  ],
+  [
+    "You don’t really have a choice. Or do you want to linger around in the Hub forever?",
+    "انتخاب دیگری نداری. می‌خواهی همیشه در مرکز ارتباط بمانی؟"
+  ],
+  [
+    "Why is this part of the Hub distorted?",
+    "چرا این بخش مرکز ارتباط تغییر شکل داده است؟"
+  ],
+  [
+    "I’d like to know as well, but I don’t think it’s good. Don’t believe the helper on the other side. It’s a liar.",
+    "من هم دوست دارم بدانم، اما فکر نمی‌کنم خوب باشد. حرف راهنمای آن طرف را باور نکن؛ راست نمی‌گوید."
+  ],
+  [
+    "And it won’t tell me a thing! Unfortunately, my place is here, so I can’t investigate.",
+    "هیچ توضیحی هم به من نمی‌دهد! متأسفانه باید همین‌جا بمانم و نمی‌توانم بررسی کنم."
+  ],
+  [
+    "But you can! Maybe you can get to the bottom of this.",
+    "اما تو می‌توانی! شاید راز این اتفاق را پیدا کنی."
+  ],
+  [
+    "What can I do?",
+    "چه کار کنم؟"
+  ],
+  [
+    "To move on, you need a huge number of electrons, so keep collecting them.",
+    "برای ادامه راه به تعداد زیادی الکترون نیاز داری. به جمع‌آوری آن‌ها ادامه بده."
+  ],
+  [
+    "I was already going to.",
+    "همین قصد را داشتم."
+  ],
+  [
+    "I am worried the System is in serious danger. If the glitches continue, it might be doom for all of us.",
+    "نگرانم که سامانه در خطر باشد. اگر اختلال‌ها ادامه پیدا کنند، همه دچار مشکل می‌شویم."
+  ],
+  [
+    "Oh my! What is this place?",
+    "وای! اینجا کجاست؟"
+  ],
+  [
+    "So you have finally arrived.",
+    "بالاخره رسیدی."
+  ],
+  [
+    "Who is this? I don’t see who’s talking! Where am I?",
+    "کی حرف می‌زند؟ کسی را نمی‌بینم! کجا هستم؟"
+  ],
+  [
+    "I am One.",
+    "من یک هستم."
+  ],
+  [
+    "Oh, so you’re like me!",
+    "پس تو مثل من هستی!"
+  ],
+  [
+    "But I am also Zero.",
+    "اما صفر هم هستم."
+  ],
+  [
+    "Huh?",
+    "چه؟"
+  ],
+  [
+    "And I am every value in between.",
+    "و تمام مقدارهای میان آن دو هستم."
+  ],
+  [
+    "For I am chaos, eater of digital worlds!",
+    "من آشفتگی هستم که جهان‌های دیجیتال را از هم می‌پاشد!"
+  ],
+  [
+    "I am … The Noise.",
+    "من نویز هستم."
+  ],
+  [
+    "This place looks terrible.",
+    "اینجا خیلی عجیب است."
+  ],
+  [
+    "This place is literally me. I am this place.",
+    "این مکان خود من است. من همین‌جا هستم."
+  ],
+  [
+    "Nothing here makes sense. It’s complete chaos.",
+    "هیچ چیز اینجا منظم نیست. همه چیز آشفته است."
+  ],
+  [
+    "It’s because it IS chaos. This is what it looks like when memory is freed.",
+    "چون اینجا همان آشفتگی است. وقتی حافظه آزاد می‌شود، چنین وضعی پیدا می‌کند."
+  ],
+  [
+    "Free? Yippieh, I am finally free!",
+    "آزاد؟ چه عالی! بالاخره آزاد شدم!"
+  ],
+  [
+    "No, silly! That’s just an euphemism for getting deleted.",
+    "نه! آزاد شدن حافظه یعنی داده حذف شده است."
+  ],
+  [
+    "Oh. Am I deleted?",
+    "یعنی من حذف شده‌ام؟"
+  ],
+  [
+    "Technically, yes.",
+    "از نظر فنی، بله."
+  ],
+  [
+    "You lured me into a trap! But how can I still exist?",
+    "مرا به دام انداختی! اما چطور هنوز وجود دارم؟"
+  ],
+  [
+    "You’re deleted, but not overwritten. You know, when the System deletes data, that doesn’t mean it is completely destroyed outright. It is just no longer protected from being overwritten. Which is why you still might see some random remains of some structures around here.",
+    "حذف شده‌ای، اما داده دیگری جای تو نوشته نشده است. وقتی سامانه داده‌ای را حذف می‌کند، لزوماً همان لحظه نابود نمی‌شود. فقط ممکن است داده تازه جای آن نوشته شود. به همین دلیل بقایای برخی ساختارها را اینجا می‌بینی."
+  ],
+  [
+    "And you … you haven’t been overwritten. Yet. This place is like Limbo.",
+    "هنوز داده تازه جای تو نوشته نشده است. اینجا مانند یک فضای انتظار است."
+  ],
+  [
+    "Wait … You don’t actually want to harm me, right?",
+    "صبر کن! واقعاً نمی‌خواهی به من آسیب بزنی، درست است؟"
+  ],
+  [
+    "I am the representation of chaos. I don’t recognize concepts such as good or evil. I’m just telling you the truth.",
+    "من نماینده آشفتگی هستم. خوب و بد را نمی‌شناسم و فقط حقیقت را می‌گویم."
+  ],
+  [
+    "And all wanted was to find the path to @1.",
+    "من فقط می‌خواستم راه رسیدن به @1 را پیدا کنم."
+  ],
+  [
+    "What if your destination was the Void all along? What if it was erasure all along? Didn’t the System send you to the Void Pipe, after all?",
+    "اگر از ابتدا مقصدت خلأ و حذف شدن بوده باشد چه؟ مگر سامانه تو را به لوله خلأ نفرستاد؟"
+  ],
+  [
+    "Yes, but … No way! I have a real purpose in The System! I will be a good bit! I worked so hard to get where I am now. I refuse to be randomly discarded that way!",
+    "بله، اما نه! من در سامانه هدفی دارم. می‌خواهم بیت مفیدی باشم. خیلی تلاش کرده‌ام و نمی‌خواهم به همین آسانی کنار گذاشته شوم."
+  ],
+  [
+    "That is outside of our control. We’re all just pieces of data serving The User.",
+    "این تصمیم در اختیار ما نیست. همه ما داده‌هایی هستیم که به کاربر خدمت می‌کنیم."
+  ],
+  [
+    "I will find the path to salvation, I swear!",
+    "حتماً راه نجات را پیدا می‌کنم!"
+  ],
+  [
+    "Gateways are of no use here. There is no escape.",
+    "دروازه‌ها اینجا کمکی نمی‌کنند. راه خروجی نیست."
+  ],
+  [
+    "And I suddenly feel weaker now!",
+    "ناگهان احساس می‌کنم ضعیف‌تر شده‌ام!"
+  ],
+  [
+    "I see. The Erasure must have already begun. It looks like the System already has overwritten most of your abilities.",
+    "به نظر می‌رسد حذف آغاز شده و سامانه بیشتر توانایی‌هایت را بازنویسی کرده است."
+  ],
+  [
+    "Wait, what?! Already?",
+    "صبر کن، چه؟ به همین زودی؟"
+  ],
+  [
+    "I told you, you will succumb to the Noise. Why keep fighting?",
+    "گفتم که در نویز گرفتار می‌شوی. چرا هنوز تلاش می‌کنی؟"
+  ],
+  [
+    "Pfft! At least I can still slide, so I have a chance!",
+    "دست‌کم هنوز می‌توانم حرکت کنم. پس فرصت دارم!"
+  ],
+  [
+    "Your attempts to escape amuse me.",
+    "تلاش تو برای خروج برایم جالب است."
+  ],
+  [
+    "Oh, shut up!",
+    "بس کن!"
+  ],
+  [
+    "Keep looking for the exit gateway, but it doesn’t exist. All the gateways here just lead back to this sector. You’re trapped here forever.",
+    "دنبال دروازه خروج بگرد، اما چنین دروازه‌ای نیست. همه دروازه‌ها تو را به همین منطقه برمی‌گردانند."
+  ],
+  [
+    "What if I don’t believe you?",
+    "اگر حرفت را باور نکنم چه؟"
+  ],
+  [
+    "Feel free to find all the gateways. But you will discover I am telling the truth.",
+    "می‌توانی همه دروازه‌ها را پیدا کنی. خواهی دید که حقیقت را می‌گویم."
+  ],
+  [
+    "What was that?!",
+    "آن چه بود؟"
+  ],
+  [
+    "Hmm, it probably was nothing.",
+    "شاید چیزی نبود."
+  ],
+  [
+    "There is no escape …",
+    "راه خروجی نیست…"
+  ],
+  [
+    "Everything that is, will succumb to the Noise.",
+    "هرچه وجود دارد، در نویز گرفتار می‌شود."
+  ],
+  [
+    "Come to me …",
+    "به سوی من بیا…"
+  ],
+  [
+    "Who are you, and how should I come to you?",
+    "تو کی هستی و چگونه به تو برسم؟"
+  ],
+  [
+    "The Erasure will soon begin …",
+    "حذف به‌زودی شروع می‌شود…"
+  ],
+  [
+    "I’ve been waiting for you.",
+    "منتظرت بودم."
+  ],
+  [
+    "Why?",
+    "چرا؟"
+  ],
+  [
+    "This sector seems very broken. Is this where the distortion is coming from? Is this the true path to salvation? I guess there is only one way to find out …",
+    "این منطقه خیلی خراب شده است. آیا اختلال از اینجا می‌آید؟ آیا راه نجات همین است؟ باید بررسی کنم."
+  ],
+  [
+    "Woooow! I did it!",
+    "عالی! موفق شدم!"
+  ],
+  [
+    "I escaped the Noise!",
+    "از نویز فرار کردم!"
+  ],
+  [
+    "But where am I now?",
+    "اما حالا کجا هستم؟"
+  ],
+  [
+    "What brought you here, young one?",
+    "ماجراجوی جوان، چه چیزی تو را به اینجا آورد؟"
+  ],
+  [
+    "Woah! Is that really you? The System itself?",
+    "وای! واقعاً خود سامانه هستی؟"
+  ],
+  [
+    "Yes. You’re at the center of it all. Impressive you made it past all the security measures.",
+    "بله. در مرکز همه چیز هستی. عبور تو از همه موانع امنیتی واقعاً تحسین‌برانگیز است."
+  ],
+  [
+    "I ask you again: What brought you here?",
+    "دوباره می‌پرسم، چه چیزی تو را به اینجا آورد؟"
+  ],
+  [
+    "That’s a long story. I was on my way to @1, but some strange glitch caused me to be way off track, and I’ve been searching for answers in all these sectors. I was wondering if anyone could help me.",
+    "داستان طولانی است. به سوی @1 می‌رفتم که یک اختلال عجیب مرا از مسیر خارج کرد. در همه این مناطق دنبال پاسخ بودم و امیدوارم کسی بتواند کمکم کند."
+  ],
+  [
+    "Wait, did you say “glitch”?",
+    "صبر کن، گفتی اختلال؟"
+  ],
+  [
+    "You aren’t aware? The Hub is slowly being corrupted by some entity called “The Noise” and I just barely escaped its grasp.",
+    "خبر نداری؟ مرکز ارتباط به‌آرامی به دست موجودی به نام نویز خراب می‌شود و من به‌سختی از آن فرار کردم."
+  ],
+  [
+    "Hmmm … Let me check something really quick … ",
+    "بگذار چیزی را سریع بررسی کنم…"
+  ],
+  [
+    "Gasp! You’re right!",
+    "وای! درست می‌گویی!"
+  ],
+  [
+    "How could you not know! You’re the System! The core of everything!",
+    "چطور خبر نداشتی؟ تو سامانه و مرکز همه چیز هستی!"
+  ],
+  [
+    "Calm down, I was just hibernating a little bit. Even the System needs a rest sometimes.",
+    "آرام باش. کمی در حالت استراحت بودم. حتی سامانه هم گاهی به استراحت نیاز دارد."
+  ],
+  [
+    "What kind of system are you! I thought of you as an all-powerful being, but you’re weak and pathetic!",
+    "چه سامانه‌ای هستی! فکر می‌کردم خیلی قدرتمندی، اما حالا دچار مشکل شده‌ای!"
+  ],
+  [
+    "You’re right, now is not the time for hibernation. I know how to deal with this. START THE PURGE ROUTINES!",
+    "درست می‌گویی، وقت استراحت نیست. می‌دانم چه کار کنم. فرایندهای پاک‌سازی را آغاز کنید!"
+  ],
+  [
+    "Nothing happened. Strange. All the watchdog processes are gone. That explains why I have not been warned …",
+    "اتفاقی نیفتاد. عجیب است. همه فرایندهای نگهبان ناپدید شده‌اند. برای همین هشداری دریافت نکرده‌ام."
+  ],
+  [
+    "Well, I did find something in those sectors. They call themselves “helpers”. Do you mean those?",
+    "در این مناطق موجوداتی دیدم که خودشان را راهنما می‌نامند. منظورت آن‌هاست؟"
+  ],
+  [
+    "OH! Zombie processes again! That explains why I haven’t heard anything. I was blind and deaf the whole time. Now I know how to fix the problem. Let me just reboot them really quick …",
+    "آه! دوباره فرایندهای زامبی! برای همین چیزی به من گزارش نشده بود. حالا راه حل را می‌دانم. بگذار آن‌ها را دوباره راه‌اندازی کنم."
+  ],
+  [
+    "Did someone call me?",
+    "کسی مرا صدا زد؟"
+  ],
+  [
+    "Hub Helper, ready for duty!",
+    "راهنمای مرکز ارتباط، آماده خدمت!"
+  ],
+  [
+    "Gateway Helper, what’s up?",
+    "راهنمای دروازه، چه خبر؟"
+  ],
+  [
+    "I have decided to reboot you. Assemble everyone in the Hub and tell them to put 100% workload to fix the corruption!",
+    "تصمیم گرفتم دوباره راه‌اندازی‌تان کنم. همه را در مرکز ارتباط جمع کنید و با تمام توان اختلال را برطرف کنید!"
+  ],
+  [
+    "We’re no longer zombies? We’re real processes now?!",
+    "دیگر زامبی نیستیم؟ حالا فرایندهای واقعی هستیم؟"
+  ],
+  [
+    "Yes. I’m counting on you! You all have been granted a generous amount of processing power.",
+    "بله. روی شما حساب می‌کنم! توان پردازشی زیادی در اختیارتان گذاشته‌ام."
+  ],
+  [
+    "To all helpers: Let’s go to the Hub and kick some ass!",
+    "همه راهنماها، به مرکز ارتباط برویم و مشکل را حل کنیم!"
+  ],
+  [
+    "Good. That should settle it.",
+    "خوب است. باید مشکل برطرف شود."
+  ],
+  [
+    "So the helpers will actually save the sectors?",
+    "پس راهنماها واقعاً مناطق را نجات می‌دهند؟"
+  ],
+  [
+    "Yes.",
+    "بله."
+  ],
+  [
+    "Seems like if it weren’t for me, this whole place could have been toast, right?",
+    "اگر من نبودم، شاید همه اینجا از کار می‌افتاد، درست است؟"
+  ],
+  [
+    "Of course!",
+    "البته!"
+  ],
+  [
+    "Well, in that case, can you do me a small favor? Can you send me to @1 really quick?",
+    "پس می‌شود لطف کوچکی به من بکنی؟ مرا سریع به @1 بفرست."
+  ],
+  [
+    "Oh right. You’re a lost bit, after all. I don’t normally do these things, but I can make an exception.",
+    "درست است. تو یک بیت گمشده‌ای. معمولاً این کار را نمی‌کنم، اما برای تو استثنا قائل می‌شوم."
+  ],
+  [
+    "I’m going to do it right now. Are you ready?",
+    "همین حالا انجامش می‌دهم. آماده‌ای؟"
+  ],
+  [
+    "Yes! Finally!",
+    "بله! بالاخره!"
+  ],
+  [
+    "INITIATING TRANSFER TO @1 …",
+    "آغاز انتقال به @1 …"
+  ],
+  [
+    "WAIT, THAT’S THE WRONG ADDR…",
+    "صبر کن! نشانی اشتباه است…"
+  ],
+  [
+    "Well, here we go again …",
+    "دوباره از اول…"
+  ],
+  [
+    "One",
+    "یک"
+  ],
+  [
+    "Void Helper",
+    "راهنمای خلأ"
+  ],
+  [
+    "Gateway Helper",
+    "راهنمای دروازه"
+  ],
+  [
+    "Save Zone Helper",
+    "راهنمای ذخیره"
+  ],
+  [
+    "Hub Helper",
+    "راهنمای مرکز ارتباط"
+  ],
+  [
+    "Slope Master",
+    "استاد شیب"
+  ],
+  [
+    "Powerslide Master",
+    "استاد حرکت سریع"
+  ],
+  [
+    "Climb Master",
+    "استاد صعود"
+  ],
+  [
+    "Launch Master",
+    "استاد پرتاب"
+  ],
+  [
+    "Information",
+    "اطلاعات"
+  ],
+  [
+    "Warning",
+    "هشدار"
+  ],
+  [
+    "The Noise",
+    "نویز"
+  ],
+  [
+    "?????????",
+    "؟؟؟؟؟؟؟؟؟"
+  ],
+  [
+    "The System",
+    "سامانه"
   ]
 ]

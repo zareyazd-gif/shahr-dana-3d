@@ -135,6 +135,26 @@ jobs:
               out.append(a+'='+b)
           (root/'glitch_dialog.fa.tr').write_text('\n'.join(out)+'\n')
           print('Persian opening dialogue entries:',len(rows))
+          domain = 'glitch_inventory_formspec'
+          root = Path('engine/games/glitch/mods')/domain/'locale'
+          pot = (root/(domain+'.pot')).read_text()
+          rows = [
+              ('Electrons','الکترون‌ها'),
+              ('Total: @1/@2','مجموع: @1 از @2'),
+              ('Total: @1+@2/@3','مجموع: @1 به‌علاوه @2 از @3'),
+              ('This sector: @1/@2','این منطقه: @1 از @2'),
+              ('This sector: @1+@2/@3','این منطقه: @1 به‌علاوه @2 از @3'),
+              ('Abilities','توانایی‌ها'),
+              ('(Usage: @1)','(روش استفاده: @1)'),
+              ('None','هنوز توانایی نداری'),
+          ]
+          out = ['# textdomain: '+domain]
+          for a,b in rows:
+              assert 'msgid ' + json.dumps(a,ensure_ascii=False) in pot, a
+              assert sorted(re.findall(r'@[1-9]',a)) == sorted(re.findall(r'@[1-9]',b)), a
+              out.append(a+'='+b)
+          (root/(domain+'.fa.tr')).write_text('\n'.join(out)+'\n')
+          print('Persian inventory entries:',len(rows))
           PY
       - name: Bundle Persian-capable fonts and verify glyphs
         run: |
@@ -246,7 +266,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 8'))
+          p.write_text(s.replace(a,a+' + 9'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua
@@ -289,6 +309,7 @@ jobs:
                       assert assets.read('fonts/' + font) == Path('engine/fonts', font).read_bytes()
                   assert 'games/glitch/mods/dana_education/DANA-FONT-LICENSE.txt' in names
                   assert 'games/glitch/mods/glitch_dialog/locale/glitch_dialog.fa.tr' in names
+                  assert 'games/glitch/mods/glitch_inventory_formspec/locale/glitch_inventory_formspec.fa.tr' in names
                   assert b'dana_robot' in assets.read('games/glitch/mods/glitch_inventory_formspec/init.lua')
                   assert 'games/glitch/mods/dana_education/sounds/dana_guide_fa.ogg' in names
                   assert 'games/glitch/mods/dana_education/sounds/dana_quran_fatiha.ogg' in names

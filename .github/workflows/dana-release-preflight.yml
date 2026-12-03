@@ -6,19 +6,20 @@ on:
       - '.github/workflows/dana-release-preflight.yml'
       - 'education/prepare_release_candidate.py'
       - 'education/verify_gradle_assets.py'
+      - 'education/patch_dana_play.py'
 permissions:
   contents: read
 jobs:
   preflight:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Fetch exact original sources
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg gettext fonts-dejavu-core python3-fonttools
+          sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg gettext fonts-dejavu-core python3-fonttools meson ninja-build cmake
           mkdir -p proof
           git init engine
           git -C engine remote add origin https://github.com/luanti-org/luanti.git
@@ -192,6 +193,35 @@ jobs:
         run: |
           set -euo pipefail
           python3 education/verify_gradle_assets.py engine proof/game-source-manifest.sha256 | tee proof/asset-verification.txt
+          test -z "$(find engine -type f -name '*.apk' -print -quit)"
+      - name: Verify actual ARM64 Gradle native library merge without APK
+        run: |
+          set -euo pipefail
+          sdkmanager 'cmake;3.22.1'
+          # Only the existing target delivery ABI for this integration gate.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('engine/android/native/build.gradle')
+          s=p.read_text()
+          a='defaultConfig {'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,a+"\n\t\tndk { abiFilters 'arm64-v8a' }"))
+          PY
+          bash education/rtl/android_link_audit.sh arm64-v8a "$PWD/engine/android/native/deps/arm64-v8a/DanaRTL"
+          cd engine/android
+          ./gradlew --no-daemon :app:mergeReleaseNativeLibs --dry-run | tee "$GITHUB_WORKSPACE/proof/native-task-plan.txt"
+          if grep -Ei '^:[^ ]*:(assemble|package[^ ]*APK|packageRelease$|bundleRelease$|sign)' "$GITHUB_WORKSPACE/proof/native-task-plan.txt"; then
+            echo 'Unexpected APK task'; exit 1
+          fi
+          ./gradlew --no-daemon :app:mergeReleaseNativeLibs 2>&1 | tee "$GITHUB_WORKSPACE/proof/native-gradle.log"
+          cd ../..
+          # AGP must include both the actual engine and the imported shared library.
+          merged="$(find engine/android/app/build/intermediates/merged_native_libs -type f -path '*/arm64-v8a/libluanti.so' -print -quit)"
+          test -n "$merged"
+          test -s "$(dirname "$merged")/libfribidi.so"
+          "$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d "$merged" | tee proof/merged-engine-needed.txt
+          grep -Fq '[libfribidi.so]' proof/merged-engine-needed.txt
+          sha256sum "$merged" "$(dirname "$merged")/libfribidi.so" > proof/merged-native-sha256.txt
           test -z "$(find engine -type f -name '*.apk' -print -quit)"
       - uses: actions/upload-artifact@v4
         if: always()

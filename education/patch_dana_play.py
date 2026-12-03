@@ -19,7 +19,33 @@ def apply(root):
          '\t\t\t\t\tend\n'
          '\t\t\t\tend\n\t\t\t\tglitch_logo.show_logo(player, after)'),
     ]
-    planned = []
+    # Resolve translated markup for the offline Persian edition before display.
+    # This avoids reliance on an OS locale handshake for story text.
+    dialog = root / "mods/glitch_dialog/api.lua"
+    old = dialog.read_text(encoding="utf-8")
+    new = old
+    edits = [
+        ('local F = minetest.formspec_escape',
+         '''local function F(s)
+    if minetest.is_singleplayer() then
+        s = minetest.get_translated_string("fa", s)
+    end
+    return minetest.formspec_escape(s)
+end'''),
+        ('"position[0.5,0.95]"..',
+         '''"position[0.5,0.95]"..
+        "no_prepend[]bgcolor[#142D42;both;#0D213688]"..
+        "style_type[label;textcolor=#F3F8FC]"..
+        "style_type[textarea;textcolor=#F3F8FC;border=false]"..
+        "style_type[button;bgcolor=#315F8A;textcolor=#FFFFFF;font=bold;border=true]"..'''),
+        ('#00FF004F', '#25495F'),
+        ('#00FF002F', '#203B50'),
+    ]
+    for before, after in edits:
+        assert new.count(before) == 1, before
+        new = new.replace(before, after, 1)
+    planned = [(dialog, new)]
+
     for rel, old, new in changes:
         path = root / rel
         source = path.read_text(encoding="utf-8")

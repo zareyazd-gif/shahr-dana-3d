@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'education/rtl/link_desktop_engine.py'
+      - 'education/patch_dana_play.py'
       - 'education/rtl/prepare_smoke_game.py'
       - 'education/rtl/smoke_worldmod.lua'
       - 'education/rtl/run_desktop_smoke.sh'

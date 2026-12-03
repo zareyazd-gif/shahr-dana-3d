@@ -7,6 +7,7 @@ allowed = {
     "mods/glitch_entities/level.lua", "mods/glitch_levels/gateways.lua",
     "mods/glitch_levels/api.lua", "mods/glitch_player/init.lua",
     "mods/glitch_dialog/init.lua", "mods/glitch_dialog/register.lua",
+    "mods/glitch_dialog/api.lua",
     "mods/glitch_nodes/init.lua", "mods/glitch_inventory_formspec/init.lua",
 }
 def git(*args):
@@ -25,4 +26,4 @@ for path in changed:
     subprocess.run(["luac5.1","-p",str(game/path)],check=True)
 for path in (game/"mods/dana_education").rglob("*.lua"):
     subprocess.run(["luac5.1","-p",str(path)],check=True)
-print("PASS: exact eight modified upstream files, thirteen Persian catalogs, original tracked files preserved")
+print("PASS: exact nine modified upstream files, thirteen Persian catalogs, original tracked files preserved")

@@ -38,7 +38,41 @@ EOF
 export LIBGL_ALWAYS_SOFTWARE=true
 timeout 165 "$engine/bin/luanti" --config "$world/client.conf" --go --world "$world" --gameid glitch --logfile "$proof/game.log" >"$proof/console.log" 2>&1 &
 pid=$!
+find_window() {
+    # The client window title can be the game name or a localized title.
+    # Locate the actual luanti process started by timeout, not a title guess.
+    client_pid="$(pgrep -P "$pid" -x luanti | head -n1 || true)"
+    {
+        echo "timeout pid=$pid client pid=$client_pid"
+        xdotool search --onlyvisible --name '.*' getwindowname %@ || true
+    } >>"$proof/jump-window-diagnostics.txt" 2>&1
+    win=""
+    if [ -n "$client_pid" ]; then
+        win="$(xdotool search --onlyvisible --pid "$client_pid" | tail -n1 || true)"
+    fi
+    if [ -z "$win" ]; then
+        win="$(xdotool search --onlyvisible --name 'Luanti|Glitch|Minetest|شهر دانا' | tail -n1 || true)"
+    fi
+    if [ -z "$win" ]; then
+        echo "Cannot locate game window; see jump-window-diagnostics.txt" >&2
+        exit 1
+    fi
+    echo "Selected window=$win" >>>"$proof/jump-window-diagnostics.txt"
+    xdotool getwindowname "$win" >>>"$proof/jump-window-diagnostics.txt" || true
+    xdotool windowfocus --sync "$win"
+}
 for i in $(seq 1 155); do
+    for step in $(seq 1 7); do
+        if [ -f "$world/dana-intro-step-$step" ] && [ ! -f "$world/dana-intro-click-$step" ]; then
+            find_window
+            sleep 0.6
+            import -window root "$proof/intro-$step.png"
+            # Continue button is focused by the original formspec.
+            xdotool key Return
+            touch "$world/dana-intro-click-$step"
+            break
+        fi
+    done
     if [ -f "$world/dana-question-ready" ] && [ ! -f "$proof/question.png" ]; then
         import -window root "$proof/question.png"
     fi
@@ -46,27 +80,7 @@ for i in $(seq 1 155); do
         import -window root "$proof/guide.png"
     fi
     if [ -f "$world/dana-jump-input-ready" ] && [ ! -f "$world/dana-jump-key-sent" ]; then
-        # The client window title can be the game name or a localized title.
-        # Locate the actual luanti process started by timeout, not a title guess.
-        client_pid="$(pgrep -P "$pid" -x luanti | head -n1 || true)"
-        {
-            echo "timeout pid=$pid client pid=$client_pid"
-            xdotool search --onlyvisible --name '.*' getwindowname %@ || true
-        } >"$proof/jump-window-diagnostics.txt" 2>&1
-        win=""
-        if [ -n "$client_pid" ]; then
-            win="$(xdotool search --onlyvisible --pid "$client_pid" | tail -n1 || true)"
-        fi
-        if [ -z "$win" ]; then
-            win="$(xdotool search --onlyvisible --name 'Luanti|Glitch|Minetest|شهر دانا' | tail -n1 || true)"
-        fi
-        if [ -z "$win" ]; then
-            echo "Cannot locate game window; see jump-window-diagnostics.txt" >&2
-            exit 1
-        fi
-        echo "Selected window=$win" >>"$proof/jump-window-diagnostics.txt"
-        xdotool getwindowname "$win" >>"$proof/jump-window-diagnostics.txt" || true
-        xdotool windowfocus --sync "$win"
+        find_window
         xdotool keydown space
         sleep 0.35
         xdotool keyup space
@@ -81,6 +95,8 @@ test -f "$world/dana-jump-factor-pass"
 test -f "$world/dana-jump-motion-pass"
 cp "$world/dana-jump-motion.txt" "$proof/jump-motion.txt"
 test -f "$world/dana-intro-callback-pass"
+for step in $(seq 1 7); do test -s "$proof/intro-$step.png"; done
+test -f "$world/dana-question-emitted"
 test -s "$proof/question.png"
 test -s "$proof/guide.png"
-echo "PASS: actual Glitch singleplayer, robot entity, real keyboard jump and landing, actual logo callback and guide formspec; screenshots need visual review."
+echo "PASS: actual Glitch singleplayer, robot entity, real keyboard jump and landing, seven natural intro UI steps, actual question and guide formspec; screenshots need visual review."

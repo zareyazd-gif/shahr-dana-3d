@@ -50,6 +50,28 @@ local function test_jump(name)
     mt.after(0.05,step,0.05)
 end
 
+-- Observe actual emitted forms, never call a story callback directly.
+local original_show=mt.show_formspec
+local seen={}
+mt.show_formspec=function(name,form,body)
+    original_show(name,form,body)
+    local step=form:match("^glitch_dialog:speech|glitch:after_dump|__n(%d+)$")
+    if step then
+        local n=tonumber(step)
+        assert(body:find("ادامه",1,true),"opening continue is not Persian")
+        assert(body:find("no_prepend[]",1,true),"story theme missing")
+        if n==1 then assert(body:find("چه اتفاقی افتاد؟",1,true),"opening story is not Persian") end
+        assert(n>=1 and n<=7,"unexpected opening speech")
+        if n>1 then assert(seen[n-1],"opening speech skipped") end
+        seen[n]=true
+        marker("dana-intro-step-"..n)
+    elseif form:match("^dana_education:practice:") then
+        assert(seen[7],"question shown before natural final speech")
+        assert(body:find("no_prepend[]",1,true),"question theme missing")
+        marker("dana-question-emitted")
+    end
+end
+
 local function check(name,attempt)
     local p=mt.get_player_by_name(name)
     assert(p,"smoke player missing")
@@ -72,11 +94,14 @@ local function check(name,attempt)
     local key="dana_education:intro_question_offered"
     local function verify_intro(n)
         local player=assert(mt.get_player_by_name(name))
-        if player:get_meta():get_int(key)~=1 and n<30 then
+        if player:get_meta():get_int(key)~=1 and n<65 then
             mt.after(1,verify_intro,n+1)
             return
         end
         assert(player:get_meta():get_int(key)==1,"actual logo callback did not offer first question")
+        for i=1,7 do assert(seen[i],"missing opening speech "..i) end
+        local f=io.open(mt.get_worldpath().."/dana-question-emitted","r")
+        assert(f,"no actual question form emitted"); f:close()
         assert(not dana_education.on_intro_completed(player),"intro question offered twice")
         assert(dana_education.get_progress(player).answered==0,"opening changed progress")
         marker("dana-intro-callback-pass")
@@ -93,17 +118,11 @@ local function check(name,attempt)
             end)
         end)
     end
-    -- Exercise the real registered last-speech on_exit and logo callback,
-    -- rather than calling open_practice directly. Not a manual dialogue walkthrough.
-    if p:get_meta():get_int(key)==0 then
-        local tree=assert(glitch_dialog.registered_dialogtrees["glitch:after_dump"])
-        local speech=assert(tree.speeches[#tree.speeches])
-        assert(type(speech.on_exit)=="function")
-        speech.on_exit(p)
-    end
+    -- Wait for the natural UI button sequence from the client.
+    assert(p:get_meta():get_int(key)==0,"question opened before user finished intro")
     mt.after(1,verify_intro,1)
 end
 mt.register_on_joinplayer(function(p)
-    -- Controlled callback test in a real world, NOT a manual dialogue walkthrough.
+    -- Real GUI walkthrough in a disposable local world.
     mt.after(8,check,p:get_player_name(),1)
 end)

@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'education/rtl/android_link_audit.sh'
+      - 'education/rtl/dana_rtl_android.cmake'
+      - 'education/rtl/link_android_engine.py'
       - '.github/workflows/dana-rtl-android-audit.yml'
 permissions:
   contents: read
@@ -11,6 +13,11 @@ jobs:
   audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a, x86, x86_64]
     steps:
       - uses: actions/checkout@v4
       - name: Java 17
@@ -29,5 +36,13 @@ jobs:
           command -v sdkmanager
           sdkmanager 'ndk;29.0.14206865'
           test -x "$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang++"
+      - name: Verify Luanti Android CMake patch
+        run: |
+          git init engine-audit
+          git -C engine-audit remote add origin https://github.com/luanti-org/luanti.git
+          git -C engine-audit fetch --depth 1 origin 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          git -C engine-audit checkout --detach FETCH_HEAD
+          python3 education/rtl/link_android_engine.py engine-audit
+          git -C engine-audit diff --check
       - name: Cross-link RTL shaping probe without building an APK
-        run: bash education/rtl/android_link_audit.sh
+        run: bash education/rtl/android_link_audit.sh '${{ matrix.abi }}'

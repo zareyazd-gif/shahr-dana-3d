@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'education/rtl/link_desktop_engine.py'
+      - 'education/rtl/prepare_smoke_game.py'
+      - 'education/rtl/smoke_worldmod.lua'
+      - 'education/rtl/run_desktop_smoke.sh'
       - '.github/workflows/dana-engine-link-audit.yml'
 permissions:
   contents: read
@@ -31,7 +34,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             cmake ninja-build g++ pkg-config libsqlite3-dev libgmp-dev libjsoncpp-dev \
             libzstd-dev zlib1g-dev libpng-dev libjpeg-dev libgl1-mesa-dev libsdl2-dev \
-            libfreetype-dev libluajit-5.1-dev libfribidi-dev libharfbuzz-dev
+            libfreetype-dev libluajit-5.1-dev libfribidi-dev libharfbuzz-dev \
+            xvfb xauth imagemagick fonts-dejavu-core espeak-ng ffmpeg
       - name: Link desktop engine and run native smoke tests
         run: |
           set -euo pipefail
@@ -51,3 +55,24 @@ jobs:
           engine/bin/luanti --version
           engine/bin/luanti --run-unittests
           test -z "$(find engine engine-build -type f -name '*.apk' -print -quit)"
+      - name: Assemble disposable Glitch game candidate
+        run: |
+          set -euo pipefail
+          mkdir -p engine/games/glitch proof
+          git init engine/games/glitch
+          git -C engine/games/glitch remote add origin https://codeberg.org/Wuzzy/Glitch.git
+          git -C engine/games/glitch fetch --depth 1 origin aac3f400c1d855ba7f13e9ceca59eb71a9baa49d
+          git -C engine/games/glitch checkout --detach FETCH_HEAD
+          test "$(git -C engine/games/glitch rev-parse HEAD)" = aac3f400c1d855ba7f13e9ceca59eb71a9baa49d
+          python3 education/generate_guide_audio.py education/mods/dana_education
+          python3 education/generate_robot_textures.py education/mods/dana_education
+          python3 education/rtl/prepare_smoke_game.py engine
+      - name: Run real singleplayer smoke session without APK
+        run: xvfb-run -a -s '-screen 0 1280x800x24' bash education/rtl/run_desktop_smoke.sh engine proof
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dana-desktop-smoke-evidence
+          path: proof/
+          if-no-files-found: warn
+          retention-days: 7

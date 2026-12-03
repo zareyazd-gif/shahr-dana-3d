@@ -1,0 +1,38 @@
+name: Dana Persian engine menu catalog audit (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'education/rtl/engine-player-fa.json'
+      - 'education/rtl/patch_engine_locale.py'
+      - '.github/workflows/dana-engine-locale-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact Luanti and compile Persian message catalog
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+          git init engine
+          git -C engine remote add origin https://github.com/luanti-org/luanti.git
+          git -C engine fetch --depth 1 origin 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          git -C engine checkout --detach FETCH_HEAD
+          python3 education/rtl/patch_engine_locale.py engine
+          git -C engine diff --check
+          msgfmt --check-format -o /tmp/dana-fa.mo engine/po/fa/luanti.po
+          python3 - <<'PY'
+          import gettext,json
+          from pathlib import Path
+          with open('/tmp/dana-fa.mo','rb') as f:
+              catalog=gettext.GNUTranslations(f)
+          rows=json.loads(Path('education/rtl/engine-player-fa.json').read_text())
+          for key,value in rows:
+              assert catalog.gettext(key)==value,key
+          print("PASS: all new translations resolved from compiled catalog",len(rows))
+          PY

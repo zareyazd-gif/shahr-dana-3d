@@ -1,0 +1,502 @@
+[
+  [
+    "Add keybinding",
+    "افزودن کلید میان‌بُر"
+  ],
+  [
+    "Browse",
+    "مرور"
+  ],
+  [
+    "Conflicts with \"$1\"",
+    "با «$1» تداخل دارد"
+  ],
+  [
+    "Remove keybinding",
+    "حذف کلید میان‌بُر"
+  ],
+  [
+    "Select directory",
+    "انتخاب پوشه"
+  ],
+  [
+    "Select file",
+    "انتخاب فایل"
+  ],
+  [
+    "Set",
+    "تنظیم"
+  ],
+  [
+    "(The game will need to enable automatic exposure as well)",
+    "(بازی نیز باید نوردهی خودکار را فعال کند)"
+  ],
+  [
+    "(The game will need to enable bloom as well)",
+    "(بازی نیز باید جلوه درخشش را فعال کند)"
+  ],
+  [
+    "(The game will need to enable volumetric lighting as well)",
+    "(بازی نیز باید نورپردازی حجمی را فعال کند)"
+  ],
+  [
+    "Accessibility",
+    "دسترسی‌پذیری"
+  ],
+  [
+    "Auto",
+    "خودکار"
+  ],
+  [
+    "Back",
+    "بازگشت"
+  ],
+  [
+    "Buttons with crosshair",
+    "دکمه‌ها همراه نشانگر هدف"
+  ],
+  [
+    "Controls",
+    "کنترل‌ها"
+  ],
+  [
+    "General",
+    "عمومی"
+  ],
+  [
+    "Long tap",
+    "لمس طولانی"
+  ],
+  [
+    "Not bound",
+    "تعیین نشده"
+  ],
+  [
+    "Reset setting to default ($1)",
+    "بازگرداندن تنظیم به مقدار پیش‌فرض ($1)"
+  ],
+  [
+    "Short tap",
+    "لمس کوتاه"
+  ],
+  [
+    "Show advanced settings",
+    "نمایش تنظیمات پیشرفته"
+  ],
+  [
+    "Show technical names",
+    "نمایش نام‌های فنی"
+  ],
+  [
+    "Tap",
+    "لمس"
+  ],
+  [
+    "Tap with crosshair",
+    "لمس همراه نشانگر هدف"
+  ],
+  [
+    "These settings are unavailable due to your platform, hardware or in combination with the current settings.",
+    "این تنظیمات با دستگاه، سخت‌افزار یا تنظیمات فعلی سازگار نیستند."
+  ],
+  [
+    "Touchscreen layout",
+    "چیدمان دکمه‌های لمسی"
+  ],
+  [
+    "Unavailable",
+    "در دسترس نیست"
+  ],
+  [
+    "Loading...",
+    "در حال بارگذاری..."
+  ],
+  [
+    "Connection timed out.",
+    "مهلت اتصال پایان یافت."
+  ],
+  [
+    "Media...",
+    "رسانه‌ها..."
+  ],
+  [
+    "\nCheck debug.txt for details.",
+    "\nبرای جزئیات فایل debug.txt را بررسی کنید."
+  ],
+  [
+    "A serialization error occurred:",
+    "خطای تبدیل داده رخ داد:"
+  ],
+  [
+    "Access denied. Reason: %s",
+    "دسترسی رد شد. دلیل: %s"
+  ],
+  [
+    "All debug info hidden",
+    "همه اطلاعات عیب‌یابی پنهان شد"
+  ],
+  [
+    "Automatic forward disabled",
+    "حرکت خودکار به جلو غیرفعال شد"
+  ],
+  [
+    "Automatic forward enabled",
+    "حرکت خودکار به جلو فعال شد"
+  ],
+  [
+    "Block bounds hidden",
+    "مرز بلوک‌ها پنهان شد"
+  ],
+  [
+    "Block bounds shown for current block",
+    "مرز بلوک فعلی نمایش داده شد"
+  ],
+  [
+    "Block bounds shown for nearby blocks",
+    "مرز بلوک‌های اطراف نمایش داده شد"
+  ],
+  [
+    "Bounding boxes shown",
+    "کادرهای محدوده نمایش داده شد"
+  ],
+  [
+    "Camera update disabled",
+    "به‌روزرسانی دوربین غیرفعال شد"
+  ],
+  [
+    "Camera update enabled",
+    "به‌روزرسانی دوربین فعال شد"
+  ],
+  [
+    "Can't show block bounds (disabled by game or mod)",
+    "نمایش مرز بلوک‌ها ممکن نیست (بازی یا افزونه آن را غیرفعال کرده است)"
+  ],
+  [
+    "Cinematic mode disabled",
+    "حالت سینمایی غیرفعال شد"
+  ],
+  [
+    "Cinematic mode enabled",
+    "حالت سینمایی فعال شد"
+  ],
+  [
+    "Client disconnected",
+    "اتصال بازیکن قطع شد"
+  ],
+  [
+    "Client side scripting is disabled",
+    "اجرای اسکریپت سمت بازیکن غیرفعال است"
+  ],
+  [
+    "Connecting to server...",
+    "در حال اتصال به سرور..."
+  ],
+  [
+    "Connection error (timed out?)",
+    "خطای اتصال (پایان مهلت؟)"
+  ],
+  [
+    "Connection failed for unknown reason",
+    "اتصال به دلیل نامشخص ناموفق بود"
+  ],
+  [
+    "Couldn't resolve address: %s",
+    "نشانی پیدا نشد: %s"
+  ],
+  [
+    "Creating client...",
+    "در حال آماده‌سازی بازی..."
+  ],
+  [
+    "Debug info shown",
+    "اطلاعات عیب‌یابی نمایش داده شد"
+  ],
+  [
+    "Error creating client: %s",
+    "خطا در آماده‌سازی بازی: %s"
+  ],
+  [
+    "Fast mode disabled",
+    "حالت سریع غیرفعال شد"
+  ],
+  [
+    "Fast mode enabled",
+    "حالت سریع فعال شد"
+  ],
+  [
+    "Fast mode enabled (note: no 'fast' privilege)",
+    "حالت سریع فعال شد (مجوز fast وجود ندارد)"
+  ],
+  [
+    "Fly mode disabled",
+    "حالت پرواز غیرفعال شد"
+  ],
+  [
+    "Fly mode enabled",
+    "حالت پرواز فعال شد"
+  ],
+  [
+    "Fly mode enabled (note: no 'fly' privilege)",
+    "حالت پرواز فعال شد (مجوز fly وجود ندارد)"
+  ],
+  [
+    "Item definitions...",
+    "تعریف اشیا..."
+  ],
+  [
+    "KiB/s",
+    "کیبی‌بایت بر ثانیه"
+  ],
+  [
+    "MiB/s",
+    "مبی‌بایت بر ثانیه"
+  ],
+  [
+    "Minimap currently disabled by game or mod",
+    "نقشه کوچک در این بازی یا افزونه غیرفعال است"
+  ],
+  [
+    "Multiplayer",
+    "چندنفره"
+  ],
+  [
+    "Noclip mode disabled",
+    "حالت عبور از اجسام غیرفعال شد"
+  ],
+  [
+    "Noclip mode enabled",
+    "حالت عبور از اجسام فعال شد"
+  ],
+  [
+    "Noclip mode enabled (note: no 'noclip' privilege)",
+    "حالت عبور از اجسام فعال شد (مجوز noclip وجود ندارد)"
+  ],
+  [
+    "Node definitions...",
+    "تعریف بلوک‌ها..."
+  ],
+  [
+    "Pitch move mode disabled",
+    "حرکت در جهت شیب دید غیرفعال شد"
+  ],
+  [
+    "Pitch move mode enabled",
+    "حرکت در جهت شیب دید فعال شد"
+  ],
+  [
+    "Profiler graph shown",
+    "نمودار کارایی نمایش داده شد"
+  ],
+  [
+    "Resolving address...",
+    "در حال یافتن نشانی..."
+  ],
+  [
+    "Shutting down...",
+    "در حال خروج..."
+  ],
+  [
+    "Sound muted",
+    "صدا قطع شد"
+  ],
+  [
+    "Sound system is not supported on this build",
+    "این نسخه از سامانه صوتی پشتیبانی نمی‌کند"
+  ],
+  [
+    "Sound unmuted",
+    "صدا وصل شد"
+  ],
+  [
+    "The server is probably running a different version of %s.",
+    "سرور احتمالاً از نسخه دیگری از %s استفاده می‌کند."
+  ],
+  [
+    "Unable to connect to %s because IPv6 is disabled",
+    "اتصال به %s ممکن نیست، زیرا IPv6 غیرفعال است"
+  ],
+  [
+    "Unable to listen on %s because IPv6 is disabled",
+    "دریافت اتصال روی %s ممکن نیست، زیرا IPv6 غیرفعال است"
+  ],
+  [
+    "Unlimited viewing range disabled",
+    "فاصله دید نامحدود غیرفعال شد"
+  ],
+  [
+    "Unlimited viewing range enabled",
+    "فاصله دید نامحدود فعال شد"
+  ],
+  [
+    "Unlimited viewing range enabled, but forbidden by game or mod",
+    "فاصله دید نامحدود فعال شد، اما بازی یا افزونه اجازه آن را نمی‌دهد"
+  ],
+  [
+    "Viewing changed to %d (the minimum)",
+    "فاصله دید به %d (کمترین مقدار) تغییر کرد"
+  ],
+  [
+    "Viewing changed to %d (the minimum), but limited to %d by game or mod",
+    "فاصله دید به %d (کمترین مقدار) تغییر کرد، اما بازی یا افزونه آن را به %d محدود کرده است"
+  ],
+  [
+    "Viewing range changed to %d",
+    "فاصله دید به %d تغییر کرد"
+  ],
+  [
+    "Viewing range changed to %d (the maximum)",
+    "فاصله دید به %d (بیشترین مقدار) تغییر کرد"
+  ],
+  [
+    "Viewing range changed to %d (the maximum), but limited to %d by game or mod",
+    "فاصله دید به %d (بیشترین مقدار) تغییر کرد، اما بازی یا افزونه آن را به %d محدود کرده است"
+  ],
+  [
+    "Viewing range changed to %d, but limited to %d by game or mod",
+    "فاصله دید به %d تغییر کرد، اما بازی یا افزونه آن را به %d محدود کرده است"
+  ],
+  [
+    "Volume changed to %d%%",
+    "بلندی صدا به %d%% تغییر کرد"
+  ],
+  [
+    "Wireframe not supported by video driver",
+    "نمایش شبکه سیمی در این درایور پشتیبانی نمی‌شود"
+  ],
+  [
+    "Wireframe shown",
+    "شبکه سیمی نمایش داده شد"
+  ],
+  [
+    "Zoom currently disabled by game or mod",
+    "بزرگ‌نمایی در این بازی یا افزونه غیرفعال است"
+  ],
+  [
+    "Press Button",
+    "دکمه را فشار دهید"
+  ],
+  [
+    "Failed to open webpage",
+    "باز کردن صفحه وب ناموفق بود"
+  ],
+  [
+    "Opening webpage",
+    "در حال باز کردن صفحه وب"
+  ],
+  [
+    "Proceed",
+    "ادامه"
+  ],
+  [
+    "Open",
+    "باز کردن"
+  ],
+  [
+    "Open URL?",
+    "نشانی باز شود؟"
+  ],
+  [
+    "Unable to open URL",
+    "باز کردن نشانی ممکن نیست"
+  ],
+  [
+    "Change",
+    "تغییر"
+  ],
+  [
+    "Muted",
+    "بی‌صدا"
+  ],
+  [
+    "Sound Volume: %d%%",
+    "بلندی صدا: %d%%"
+  ],
+  [
+    "Add button",
+    "افزودن دکمه"
+  ],
+  [
+    "Remove",
+    "حذف"
+  ],
+  [
+    "Reset",
+    "بازنشانی"
+  ],
+  [
+    "Start dragging a button to add. Tap outside to cancel.",
+    "برای افزودن دکمه آن را بکشید. برای لغو، بیرون صفحه لمس کنید."
+  ],
+  [
+    "Tap a button to select it. Drag a button to move it.",
+    "برای انتخاب دکمه آن را لمس کنید. برای جابه‌جایی آن را بکشید."
+  ],
+  [
+    "Tap outside to deselect.",
+    "برای لغو انتخاب، بیرون دکمه لمس کنید."
+  ],
+  [
+    "Aux1",
+    "کلید کمکی"
+  ],
+  [
+    "Change camera",
+    "تغییر دوربین"
+  ],
+  [
+    "Dig/punch/use",
+    "کندن، ضربه یا استفاده"
+  ],
+  [
+    "Drop",
+    "رها کردن"
+  ],
+  [
+    "Inventory",
+    "دارایی‌ها"
+  ],
+  [
+    "Joystick",
+    "دسته کنترل حرکت"
+  ],
+  [
+    "Overflow menu",
+    "منوی دکمه‌های بیشتر"
+  ],
+  [
+    "Place/use",
+    "قرار دادن یا استفاده"
+  ],
+  [
+    "Range select",
+    "انتخاب فاصله"
+  ],
+  [
+    "Sneak",
+    "خم شدن"
+  ],
+  [
+    "Toggle chat log",
+    "نمایش یا پنهان کردن گفتگو"
+  ],
+  [
+    "Toggle debug",
+    "نمایش یا پنهان کردن عیب‌یابی"
+  ],
+  [
+    "Toggle fast",
+    "تغییر حالت سریع"
+  ],
+  [
+    "Toggle fly",
+    "تغییر حالت پرواز"
+  ],
+  [
+    "Toggle minimap",
+    "نمایش یا پنهان کردن نقشه کوچک"
+  ],
+  [
+    "Toggle noclip",
+    "تغییر حالت عبور از اجسام"
+  ]
+]

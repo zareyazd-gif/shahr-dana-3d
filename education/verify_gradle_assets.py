@@ -19,9 +19,19 @@ with zipfile.ZipFile(archive) as z:
     assert not any(".git" in Path(n).parts or n.endswith(".apk") for n in names)
     assert not any("dana_smoke" in Path(n).parts for n in names)
     assert z.testzip() is None,"corrupt archive"
+    # Gradle/Ant default excludes omit these exact version-control metadata files.
+    # Do not skip any runtime, license, hidden configuration or other game file.
+    vcs_metadata={".gitattributes",".gitignore",".gitmodules"}
+    excluded=[]
+    checked=0
     for row in rows:
         digest,rel=row.split("  ",1)
         name="games/glitch/"+rel
+        if Path(rel).name in vcs_metadata:
+            if name not in members:
+                excluded.append(rel)
+                continue
+        checked+=1
         assert name in members,("missing game file",name)
         assert hashlib.sha256(z.read(name)).hexdigest()==digest,("different game file",name)
     for rel in ("fonts/Dana-Regular.ttf","fonts/Dana-Bold.ttf",
@@ -35,6 +45,8 @@ with zipfile.ZipFile(archive) as z:
         assert catalog.gettext(key)==value,key
     locales=[n for n in names if n.startswith("games/glitch/mods/") and n.endswith(".fa.tr")]
     assert len(locales)==13,locales
-    print("PASS:",len(rows),"game files, 13 Persian game catalogs,",len(translations),
+    assert checked>0 and checked+len(excluded)==len(rows)
+    print("Excluded VCS metadata:",excluded)
+    print("PASS:",checked,"game files, 13 Persian game catalogs,",len(translations),
           "engine translations, launcher and fonts verified in actual Gradle assets.zip")
 print("assets.zip SHA256:",hashlib.sha256(archive.read_bytes()).hexdigest())

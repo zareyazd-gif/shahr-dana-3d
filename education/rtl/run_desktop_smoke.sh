@@ -4,7 +4,15 @@ set -euo pipefail
 engine="$(realpath "$1")"
 proof="$(realpath "$2")"
 world="$(mktemp -d)"
-trap 'rm -rf "$world"' EXIT
+# Preserve diagnostics before the disposable world is removed, even on failure.
+cleanup() {
+    for f in "$world"/dana-*; do
+        [ -f "$f" ] && cp "$f" "$proof/" || true
+    done
+    if [ -n "${pid:-}" ]; then kill "$pid" 2>/dev/null || true; fi
+    rm -rf "$world"
+}
+trap cleanup EXIT
 mkdir -p "$world/worldmods/dana_smoke" "$proof"
 cp education/rtl/smoke_worldmod.lua "$world/worldmods/dana_smoke/init.lua"
 printf 'name = dana_smoke\ndepends = dana_education\n' > "$world/worldmods/dana_smoke/mod.conf"
@@ -38,8 +46,26 @@ for i in $(seq 1 155); do
         import -window root "$proof/guide.png"
     fi
     if [ -f "$world/dana-jump-input-ready" ] && [ ! -f "$world/dana-jump-key-sent" ]; then
-        win="$(xdotool search --onlyvisible --name 'Luanti' | tail -n1)"
-        test -n "$win"
+        # The client window title can be the game name or a localized title.
+        # Locate the actual luanti process started by timeout, not a title guess.
+        client_pid="$(pgrep -P "$pid" -x luanti | head -n1 || true)"
+        {
+            echo "timeout pid=$pid client pid=$client_pid"
+            xdotool search --onlyvisible --name '.*' getwindowname %@ || true
+        } >"$proof/jump-window-diagnostics.txt" 2>&1
+        win=""
+        if [ -n "$client_pid" ]; then
+            win="$(xdotool search --onlyvisible --pid "$client_pid" | tail -n1 || true)"
+        fi
+        if [ -z "$win" ]; then
+            win="$(xdotool search --onlyvisible --name 'Luanti|Glitch|Minetest|شهر دانا' | tail -n1 || true)"
+        fi
+        if [ -z "$win" ]; then
+            echo "Cannot locate game window; see jump-window-diagnostics.txt" >&2
+            exit 1
+        fi
+        echo "Selected window=$win" >>"$proof/jump-window-diagnostics.txt"
+        xdotool getwindowname "$win" >>"$proof/jump-window-diagnostics.txt" || true
         xdotool windowfocus --sync "$win"
         xdotool keydown space
         sleep 0.35

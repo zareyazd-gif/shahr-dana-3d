@@ -32,3 +32,6 @@ Pilot 47045384440 passed corrected HarfBuzz/ZWNJ tests. Inspected Luanti 5.15.2 
 
 ## 2026-12-03 — Android audit environment correction
 Pilot 47045631784 passed. Native audit 47045631904 failed before any library compilation because sdkmanager was missing (exit 127). Reused Java 17 and Android SDK initialization from the previously successful release workflow, and added explicit SDK/NDK executable checks. No change to shaping code, original gameplay, bank, or APK workflows. New audit pending. Do not claim ARM64 linking or rendering until the corresponding evidence exists.
+
+## 2026-12-03 — companion safety while native audit runs
+Android audit 47050317849 passed Java/SDK setup and entered native linking, still running at this check. Independently improved local 3D companion: Persian name tag, checks center and six surrounding points before placement, rejects unloaded/blocked locations, and follows gradually at moderate distance while preserving safe teleport on large displacement. Added mock coverage for side fallback when the guide edge touches a wall and moderate-distance follow. New pilot CI pending; device visuals/interaction and geometry are not yet verified. No APK, no changes to original map, question bank, or hourly schedule.

@@ -19,6 +19,9 @@ local challenges = {}
 local event_titles = {treasure = "گنج دانایی", gate = "دروازه دانایی", loss = "تلاش دوباره", stage = "مرحله آموزشی", round = "چالش شخصی"}
 local lands = dofile(modpath .. "/lands.lua")
 local dana_ui = dofile(modpath .. "/dana_ui.lua")
+local function show_form(name,form,body)
+    mt.show_formspec(name,form,dana_ui.theme(body))
+end
 local guide_audio = dofile(modpath .. "/guide_audio.lua").new(mt,modpath)
 local stage_count = #lands * 4
 local function reward_key(kind, id)
@@ -38,7 +41,7 @@ local function draw(player, message)
     if i > #questions then
         sessions[name] = nil
         challenges[name] = nil
-        mt.show_formspec(name, formname,
+        show_form(name, formname,
             "formspec_version[4]size[11,6.5]label[0.6,0.9;" .. esc("آفرین! تمرین‌های موجود تمام شد.") ..
             "]label[0.6,2;" .. esc("امتیاز: " .. meta:get_int("dana_education:points")) ..
             "]textarea[0.6,2.7;9.8,1.5;;;" .. esc(message or "") ..
@@ -49,16 +52,16 @@ local function draw(player, message)
     serial = serial + 1
     local token = i .. ":" .. serial
     sessions[name] = {index = i, token = token}
-    local form = "formspec_version[4]size[12,9]label[0.5,0.5;" ..
+    local form = "formspec_version[4]size[12,9]box[0.35,0.28;11.3,0.65;#25495F]label[0.65,0.62;" ..
         esc(challenge and challenge.kind == "round" and ("چالش شخصی | " .. challenge.step .. " / " .. math.min(5,#questions)) or ((challenge and event_titles[challenge.kind] or "دانا | تمرین") .. " " .. i .. " / " .. #questions)) ..
-        "]textarea[0.5,1.15;11,1.6;;;" .. esc(q.prompt) .. "]"
+        "]box[0.45,1.05;11.1,1.75;#203B50]textarea[0.7,1.18;10.6,1.45;;;" .. esc(q.prompt) .. "]"
     for j = 1, 4 do
         form = form .. "button[" .. (0.65 + ((j-1)%2)*5.45) .. "," ..
             (3 + math.floor((j-1)/2)*1.3) .. ";5.2,1.15;a" .. j .. ";" .. esc(tostring(q.options[j])) .. "]"
     end
     form = form .. "textarea[0.5,5.9;11,1.35;;;" .. esc(message or "") ..
         "]button_exit[3.5,7.6;5,0.9;close;بازگشت]"
-    mt.show_formspec(name, formname .. ":" .. token, form)
+    show_form(name, formname .. ":" .. token, form)
 end
 local function open_practice(player)
     if not player or not player.get_player_name then return false end
@@ -253,7 +256,7 @@ local function open_menu(player)
         (mt.settings and "button[7.65,6.4;6.9,0.95;dana_reminders;تنظیم یادآوری نماز]" or "") ..
         (pending and progress.answered < progress.total and "button[0.4,7.55;6.9,0.95;dana_pending;تمرین ماجراجویی]" or "") ..
         "button_exit[7.65,7.55;6.9,0.95;close;بازگشت به بازی]"
-    mt.show_formspec(name, menu_sessions[name], form)
+    show_form(name, menu_sessions[name], form)
     return true
 end
 -- Offline, deterministic guidance. No recording, network, or unlicensed audio.
@@ -292,7 +295,7 @@ local function open_guide(player)
         "button[0.4,7.1;4.45,0.95;dana_guide_back;منوی آموزش]" ..
         (s.next_stage and ("button[5.05,7.1;4.8,0.95;dana_guide_next;" .. esc(next_button) .. "]") or "") ..
         "button_exit[10.05,7.1;4.55,0.95;close;بازگشت به بازی]"
-    mt.show_formspec(name, menu_sessions[name], form)
+    show_form(name, menu_sessions[name], form)
     return true
 end
 -- Separate listening screen, no points or autoplay. Missing assets are explicit.
@@ -313,7 +316,7 @@ local function open_quran(player)
         "button[3.8,4.35;5.4,0.9;dana_quran_stop;توقف صدا]" ..
         "button[0.7,5.75;5.5,0.95;dana_quran_back;منوی آموزش]" ..
         "button_exit[6.7,5.75;5.5,0.95;close;بازگشت به بازی]"
-    mt.show_formspec(name,menu_sessions[name],form)
+    show_form(name,menu_sessions[name],form)
     return true
 end
 local function open_reminders(player, message)
@@ -323,7 +326,7 @@ local function open_reminders(player, message)
     challenges[name]=nil
     serial=serial+1
     menu_sessions[name]=menu_form..":reminders:"..serial
-    mt.show_formspec(name,menu_sessions[name],
+    show_form(name,menu_sessions[name],
         "formspec_version[4]size[11,7]label[0.6,0.6;یادآوری نماز]" ..
         "textarea[0.6,1.3;9.8,1.7;;;" .. esc("با کمک بزرگ‌تر، ساعت‌های محلی یادآوری را وارد کن. این ساعت‌ها اوقات شرعی محاسبه‌شده نیستند. حداکثر پنج ساعت، با ویرگول انگلیسی جدا شوند.") .. "]" ..
         "field[0.8,3.55;9.4,0.9;dana_times;مانند 12:30,18:15;" ..
@@ -354,7 +357,7 @@ local function open_badges(player)
     form=form.."label[0.6,1.05;"..esc("نشان‌های دریافت‌شده: "..earned.." از "..#badges).."]"..
         "button[1,9.3;4.7,0.9;dana_badges_back;منوی آموزش]"..
         "button_exit[6.1,9.3;4.9,0.9;close;بازگشت به بازی]"
-    mt.show_formspec(name,menu_sessions[name],form)
+    show_form(name,menu_sessions[name],form)
     return true
 end
 dana_education.open_badges = open_badges
@@ -470,7 +473,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
             meta:set_int("dana_education:round_offset",(active.offset+round_length)%#questions)
             sessions[name]=nil
             challenges[name]=nil
-            mt.show_formspec(name,formname,
+            show_form(name,formname,
                 "formspec_version[4]size[11,7]label[0.6,0.8;آفرین! چالش تمام شد.]" ..
                 "label[0.6,1.65;" .. esc("پاسخ درست در تلاش اول: " .. active.score .. " از " .. round_length) .. "]" ..
                 "label[0.6,2.4;" .. esc("بهترین رکورد شخصی: " .. best .. " از " .. round_length) .. "]" ..
@@ -494,7 +497,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
             end
             challenges[name] = nil
             sessions[name] = nil
-            mt.show_formspec(name, formname,
+            show_form(name, formname,
                 "formspec_version[4]size[11,6.5]label[0.6,0.9;" .. esc("آفرین! نشان دانایی به دست آوردی.") ..
                 "]textarea[0.6,2;9.8,2;;;" .. esc(q.explanation) ..
                 "]button_exit[3,4.8;5,1;close;بازگشت]")

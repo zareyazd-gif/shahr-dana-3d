@@ -352,3 +352,9 @@ returning:get_meta():set_int("dana_education:next",2)
 assert(not api.on_intro_completed(returning))
 assert(forms.returning == nil)
 print("PASS: explicit first-question offer, profile isolation, restart, retry and existing progress")
+
+-- Every educational screen opts out of Glitch's original neon formspec theme.
+assert(bodies.e:find("no_prepend[]",1,true))
+assert(bodies.e:find("textcolor=#F3F8FC",1,true))
+assert(bodies.e:find("bgcolor=#142D42",1,true) or bodies.e:find("bgcolor[#142D42",1,true))
+print("PASS: education-only color theme and preserved formspec routing")

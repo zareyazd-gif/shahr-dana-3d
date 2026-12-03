@@ -49,7 +49,7 @@ u32 CGUITTFont::getGlyphIndexByChar(char32_t c) const''')
 			const s32 width = std::lround(line.advance / 64.0);
 			const s32 x = hcenter ? position.UpperLeftCorner.X +
 				(position.getWidth() - width) / 2 :
-				(line.shaped.rtl ? position.LowerRightCorner.X - width : offset.X);
+				offset.X; // caller controls alignment, preserving existing labels and HUD
 			for (const auto &g : line.shaped.glyphs) {
 				if (loadDanaGlyph(g.glyph)) {
 					const auto &glyph = Glyphs[g.glyph - 1];
@@ -87,6 +87,44 @@ u32 CGUITTFont::getGlyphIndexByChar(char32_t c) const''')
 	} catch (const std::exception &) {
 		// Keep the original measurement path available.
 	}''')
+    # Restrict automatic right alignment and new wrapping to read-only Persian textareas.
+    edit = root / "irr/src/CGUIEditBox.cpp"
+    e = edit.read_text(encoding="utf-8")
+    e = replace_once(e, 'void CGUIEditBox::breakText()\n{',
+        '''#include "dana_rtl/persian_readonly_wrap.h"
+void CGUIEditBox::breakText()
+{''')
+    e = replace_once(e, '\tif (VScrollBar)\n\t\telWidth -= VScrollBarWidth;\n\twchar_t c;',
+        '''	if (VScrollBar)
+		elWidth -= VScrollBarWidth;
+	if (!IsWritable && MultiLine && WordWrap &&
+			dana::has_persian(std::wstring(Text.c_str()))) {
+		const auto lines = dana::wrap_readonly(std::wstring(Text.c_str()), elWidth,
+			[&](const std::wstring &s) {
+				return static_cast<int>(font->getDimension(s.c_str()).Width);
+			});
+		for (const auto &row : lines) {
+			BrokenText.push_back(core::stringw(row.text.c_str()));
+			BrokenTextPositions.push_back(static_cast<s32>(row.start));
+		}
+		return;
+	}
+	wchar_t c;''')
+    # Include helper outside the gui namespace (standard headers must remain global).
+    e = replace_once(e, '#include "dana_rtl/persian_readonly_wrap.h"\nvoid CGUIEditBox::breakText()', 'void CGUIEditBox::breakText()')
+    e = '#include "dana_rtl/persian_readonly_wrap.h"\n' + e
+    edit.write_text(e, encoding="utf-8")
+    form = root / "src/gui/guiFormSpecMenu.cpp"
+    f = form.read_text(encoding="utf-8")
+    f = '#include "dana_rtl/persian_readonly_wrap.h"\n' + f
+    f = replace_once(f, 'e->setTextAlignment(gui::EGUIA_UPPERLEFT, gui::EGUIA_UPPERLEFT);',
+        '''e->setTextAlignment(!is_editable && dana::has_persian(std::wstring(spec.fdefault.c_str())) ?
+				gui::EGUIA_LOWERRIGHT : gui::EGUIA_UPPERLEFT, gui::EGUIA_UPPERLEFT);''')
+    form.write_text(f, encoding="utf-8")
+    for folder in (edit.parent, form.parent):
+        helper = folder / "dana_rtl"
+        helper.mkdir(exist_ok=True)
+        (helper / "persian_readonly_wrap.h").write_bytes((Path(__file__).parent / "persian_readonly_wrap.h").read_bytes())
     cpp.write_text(src, encoding="utf-8")
     hdr.write_text(decl, encoding="utf-8")
     dest = cpp.parent / "dana_rtl"

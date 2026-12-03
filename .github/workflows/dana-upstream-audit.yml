@@ -10,6 +10,7 @@ on:
       - 'education/patch_dana_touch.py'
       - 'education/rtl/patch_luanti_font.py'
       - 'education/rtl/persian_ft_adapter.h'
+      - 'education/rtl/persian_readonly_wrap.h'
       - 'education/patch_glitch_locale.py'
       - 'education/glitch-extra-fa.json'
       - 'education/mods/dana_education/lands.lua'
@@ -79,7 +80,7 @@ jobs:
           grep -F 'data.emplace(jump_id, default_data.at(jump_id));' engine-audit/src/gui/touchscreenlayout.cpp
           python3 education/rtl/patch_luanti_font.py engine-audit
           git -C engine-audit diff --check
-          test "$(git -C engine-audit diff --name-only | wc -l)" -eq 3
+          test "$(git -C engine-audit diff --name-only | wc -l)" -eq 5
           git -C engine-audit diff > upstream-font.patch
       - uses: actions/upload-artifact@v4
         with:

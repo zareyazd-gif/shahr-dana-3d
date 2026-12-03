@@ -28,6 +28,8 @@ jobs:
           /tmp/dana-shape-test /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
           g++ -std=c++17 -Wall -Wextra -Werror education/rtl/test_ft_adapter.cpp $(pkg-config --cflags --libs fribidi harfbuzz freetype2) -o /tmp/dana-ft-test
           /tmp/dana-ft-test /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          g++ -std=c++17 -Wall -Wextra -Werror education/rtl/test_readonly_wrap.cpp -o /tmp/dana-wrap-test
+          /tmp/dana-wrap-test
       - name: Assemble complete draft review workbook
         run: python3 education/draft_bank.py /tmp/dana-all-drafts.csv /tmp/dana-all-drafts.xlsx
       - uses: actions/upload-artifact@v4

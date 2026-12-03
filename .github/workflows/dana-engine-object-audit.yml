@@ -1,0 +1,48 @@
+name: Dana patched engine object compile (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'education/rtl/patch_luanti_font.py'
+      - 'education/rtl/persian_*.h'
+      - 'education/rtl/compile_engine_objects.py'
+      - 'education/patch_dana_touch.py'
+      - '.github/workflows/dana-engine-object-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact Luanti source
+        run: |
+          set -euo pipefail
+          git init engine
+          git -C engine remote add origin https://github.com/luanti-org/luanti.git
+          git -C engine fetch --depth 1 origin 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          git -C engine checkout --detach FETCH_HEAD
+          test "$(git -C engine rev-parse HEAD)" = 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          python3 education/rtl/patch_luanti_font.py engine
+          python3 education/patch_dana_touch.py engine
+          git -C engine diff --check
+      - name: Install native compile dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ pkg-config libsqlite3-dev libgmp-dev libjsoncpp-dev \
+            libzstd-dev zlib1g-dev libpng-dev libjpeg-dev libgl1-mesa-dev libsdl2-dev \
+            libfreetype-dev libluajit-5.1-dev libfribidi-dev libharfbuzz-dev
+      - name: Configure engine and compile only changed objects
+        run: |
+          set -euo pipefail
+          cmake -S engine -B engine-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DCMAKE_CXX_FLAGS="$(pkg-config --cflags fribidi harfbuzz)" \
+            -DBUILD_CLIENT=ON -DBUILD_SERVER=OFF -DBUILD_UNITTESTS=OFF \
+            -DBUILD_BENCHMARKS=OFF -DENABLE_LTO=OFF -DENABLE_SOUND=OFF \
+            -DENABLE_CURL=OFF -DENABLE_GETTEXT=OFF -DENABLE_OPENSSL=OFF \
+            -DENABLE_POSTGRESQL=OFF -DENABLE_LEVELDB=OFF -DENABLE_UPDATE_CHECKER=OFF
+          python3 education/rtl/compile_engine_objects.py engine-build
+          test -z "$(find engine engine-build -type f -name '*.apk' -print -quit)"

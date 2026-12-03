@@ -75,6 +75,19 @@ dana_education = {
                 total = #questions, points = meta:get_int("dana_education:points")}
     end,
 }
+-- Called by the audited upstream opening-dialogue completion adapter only.
+-- Never use a join timer: it can cover dialogue or a returning player's UI.
+function dana_education.on_intro_completed(player)
+    if not player or not player.get_meta or not player.get_player_name then return false end
+    local meta = player:get_meta()
+    local key = "dana_education:intro_question_offered"
+    if meta:get_int(key) ~= 0 or dana_education.get_progress(player).answered > 0 then return false end
+    local name = player:get_player_name()
+    if sessions[name] then return false end
+    if not open_practice(player) then return false end
+    meta:set_int(key, 1)
+    return true
+end
 -- Event adapters can query a local one-time award without changing upstream mechanics.
 function dana_education.has_event_reward(player, kind, id)
     local key = reward_key(kind, id)
@@ -365,7 +378,7 @@ mt.register_chatcommand("dana", {
     description = "تمرین آموزشی دانا",
     func = function(name)
         local player = mt.get_player_by_name(name)
-        if not player then return false, "Player not available" end
+        if not player then return false, "بازیکن در دسترس نیست" end
         return open_practice(player)
     end,
 })

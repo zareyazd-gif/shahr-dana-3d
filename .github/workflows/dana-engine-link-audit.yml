@@ -1,0 +1,53 @@
+name: Dana desktop engine link audit (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'education/rtl/link_desktop_engine.py'
+      - '.github/workflows/dana-engine-link-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and patch exact Luanti source
+        run: |
+          set -euo pipefail
+          git init engine
+          git -C engine remote add origin https://github.com/luanti-org/luanti.git
+          git -C engine fetch --depth 1 origin 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          git -C engine checkout --detach FETCH_HEAD
+          test "$(git -C engine rev-parse HEAD)" = 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          python3 education/rtl/patch_luanti_font.py engine
+          python3 education/patch_dana_touch.py engine
+          python3 education/rtl/link_desktop_engine.py engine
+          git -C engine diff --check
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ pkg-config libsqlite3-dev libgmp-dev libjsoncpp-dev \
+            libzstd-dev zlib1g-dev libpng-dev libjpeg-dev libgl1-mesa-dev libsdl2-dev \
+            libfreetype-dev libluajit-5.1-dev libfribidi-dev libharfbuzz-dev
+      - name: Link desktop engine and run native smoke tests
+        run: |
+          set -euo pipefail
+          cmake -S engine -B engine-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE='-O1 -DNDEBUG' \
+            -DCMAKE_C_FLAGS_RELEASE='-O1 -DNDEBUG' -DRUN_IN_PLACE=ON \
+            -DBUILD_CLIENT=ON -DBUILD_SERVER=OFF -DBUILD_UNITTESTS=ON \
+            -DBUILD_BENCHMARKS=OFF -DENABLE_LTO=OFF -DENABLE_SOUND=OFF \
+            -DENABLE_CURL=OFF -DENABLE_GETTEXT=OFF -DENABLE_OPENSSL=OFF \
+            -DENABLE_POSTGRESQL=OFF -DENABLE_LEVELDB=OFF -DENABLE_UPDATE_CHECKER=OFF
+          cmake --build engine-build --target luanti --parallel 3
+          test -x engine/bin/luanti
+          ldd engine/bin/luanti | tee desktop-linked-libraries.txt
+          grep -q 'libfribidi.so' desktop-linked-libraries.txt
+          grep -q 'libharfbuzz.so' desktop-linked-libraries.txt
+          ! grep -q 'not found' desktop-linked-libraries.txt
+          engine/bin/luanti --version
+          engine/bin/luanti --run-unittests
+          test -z "$(find engine engine-build -type f -name '*.apk' -print -quit)"

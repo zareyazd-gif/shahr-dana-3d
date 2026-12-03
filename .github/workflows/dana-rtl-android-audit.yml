@@ -1,0 +1,22 @@
+name: Dana Android RTL dependency audit (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'education/rtl/android_link_audit.sh'
+      - '.github/workflows/dana-rtl-android-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native audit tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends meson ninja-build cmake
+          sdkmanager 'ndk;29.0.14206865'
+      - name: Cross-link RTL shaping probe without building an APK
+        run: bash education/rtl/android_link_audit.sh

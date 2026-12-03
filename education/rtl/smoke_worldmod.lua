@@ -21,18 +21,45 @@ local function check(name,attempt)
     end
     assert(found,"Dana robot not found near actual player")
     assert(dana_education.get_progress(p).total==50,"active bank changed")
-    assert(dana_education.open_practice(p),"practice API failed")
-    marker("dana-question-ready")
-    mt.after(5,function()
-        assert(dana_education.open_guide(p),"guide API failed")
-        marker("dana-guide-ready")
-        mt.after(5,function()
-            marker("dana-smoke-pass")
-            mt.request_shutdown("Dana desktop smoke completed",false,0)
+    local factor=playerphysics.get_physics_factor(p,"jump","disable_jump")
+    assert(type(factor)=="number" and math.abs(factor-0.65)<0.001,"base jump factor not applied")
+    marker("dana-jump-factor-pass")
+    local key="dana_education:intro_question_offered"
+    local function verify_intro(n)
+        local player=assert(mt.get_player_by_name(name))
+        if player:get_meta():get_int(key)~=1 and n<30 then
+            mt.after(1,verify_intro,n+1)
+            return
+        end
+        assert(player:get_meta():get_int(key)==1,"actual logo callback did not offer first question")
+        assert(not dana_education.on_intro_completed(player),"intro question offered twice")
+        assert(dana_education.get_progress(player).answered==0,"opening changed progress")
+        marker("dana-intro-callback-pass")
+        mt.after(2,function()
+            marker("dana-question-ready")
+            mt.after(7,function()
+                assert(dana_education.open_guide(player),"guide API failed")
+                mt.after(2,function()
+                    marker("dana-guide-ready")
+                    mt.after(7,function()
+                        marker("dana-smoke-pass")
+                        mt.request_shutdown("Dana desktop smoke completed",false,0)
+                    end)
+                end)
+            end)
         end)
-    end)
+    end
+    -- Exercise the real registered last-speech on_exit and logo callback,
+    -- rather than calling open_practice directly. Not a manual dialogue walkthrough.
+    if p:get_meta():get_int(key)==0 then
+        local tree=assert(glitch_dialog.registered_dialogtrees["glitch:after_dump"])
+        local speech=assert(tree.speeches[#tree.speeches])
+        assert(type(speech.on_exit)=="function")
+        speech.on_exit(p)
+    end
+    mt.after(1,verify_intro,1)
 end
 mt.register_on_joinplayer(function(p)
-    -- Controlled test of real formspec APIs, NOT a natural intro completion test.
+    -- Controlled callback test in a real world, NOT a manual dialogue walkthrough.
     mt.after(8,check,p:get_player_name(),1)
 end)

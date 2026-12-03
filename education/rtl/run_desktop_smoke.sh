@@ -25,9 +25,9 @@ enable_clouds = false
 enable_particles = false
 EOF
 export LIBGL_ALWAYS_SOFTWARE=true
-timeout 90 "$engine/bin/luanti" --config "$world/client.conf" --go --world "$world" --gameid glitch --logfile "$proof/game.log" >"$proof/console.log" 2>&1 &
+timeout 130 "$engine/bin/luanti" --config "$world/client.conf" --go --world "$world" --gameid glitch --logfile "$proof/game.log" >"$proof/console.log" 2>&1 &
 pid=$!
-for i in $(seq 1 80); do
+for i in $(seq 1 120); do
     if [ -f "$world/dana-question-ready" ] && [ ! -f "$proof/question.png" ]; then
         import -window root "$proof/question.png"
     fi
@@ -39,6 +39,8 @@ for i in $(seq 1 80); do
 done
 wait "$pid"
 test -f "$world/dana-smoke-pass"
+test -f "$world/dana-jump-factor-pass"
+test -f "$world/dana-intro-callback-pass"
 test -s "$proof/question.png"
 test -s "$proof/guide.png"
-echo "PASS: actual Glitch singleplayer, robot entity, practice and guide formspec APIs; screenshots need visual review."
+echo "PASS: actual Glitch singleplayer, robot entity, base jump factor, actual logo callback and guide formspec; screenshots need visual review."

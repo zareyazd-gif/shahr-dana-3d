@@ -1,0 +1,71 @@
+name: Dana Android native engine link (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dana-android-engine-link.yml'
+permissions:
+  contents: read
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Fetch pinned engine and prepare native dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends meson ninja-build cmake curl unzip
+          sdkmanager 'ndk;29.0.14206865'
+          git init engine
+          git -C engine remote add origin https://github.com/luanti-org/luanti.git
+          git -C engine fetch --depth 1 origin 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          git -C engine checkout --detach FETCH_HEAD
+          test "$(git -C engine rev-parse HEAD)" = 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          python3 education/rtl/patch_luanti_font.py engine
+          python3 education/patch_dana_touch.py engine
+          python3 education/rtl/link_android_engine.py engine
+          git -C engine diff --check
+          mkdir -p proof engine/android/native/deps
+          curl -fL --retry 3 https://github.com/luanti-org/luanti_android_deps/releases/download/latest/deps-lite.zip -o deps.zip
+          sha256sum deps.zip > proof/upstream-deps-sha256.txt
+          unzip -q deps.zip -d engine/android/native/deps
+          test -f engine/android/native/deps/arm64-v8a/Freetype/libfreetype.a
+          bash education/rtl/android_link_audit.sh arm64-v8a "$PWD/engine/android/native/deps/arm64-v8a/DanaRTL"
+      - name: Link actual Android native engine without Gradle or APK
+        run: |
+          set -euo pipefail
+          ndk="$ANDROID_HOME/ndk/29.0.14206865"
+          cmake -S engine -B engine-build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-21 -DANDROID_STL=c++_shared \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE='-O1 -DNDEBUG' \
+            -DCMAKE_C_FLAGS_RELEASE='-O1 -DNDEBUG' \
+            -DBUILD_CLIENT=ON -DBUILD_SERVER=OFF -DBUILD_UNITTESTS=OFF \
+            -DBUILD_BENCHMARKS=OFF -DENABLE_LTO=OFF -DENABLE_SOUND=ON \
+            -DENABLE_CURL=ON -DENABLE_GETTEXT=ON -DENABLE_UPDATE_CHECKER=OFF
+          cmake --build engine-build --target luanti --parallel 3
+          so="$(find engine-build -type f -name libluanti.so -print -quit)"
+          test -n "$so"
+          tools="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          "$tools/llvm-readelf" -h "$so" | tee proof/engine-elf.txt
+          grep -Fq 'AArch64' proof/engine-elf.txt
+          "$tools/llvm-readelf" -d "$so" | tee proof/engine-needed.txt
+          grep -Fq '[libfribidi.so]' proof/engine-needed.txt
+          sha256sum "$so" > proof/native-engine-sha256.txt
+          test -z "$(find engine engine-build -type f -name '*.apk' -print -quit)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dana-android-native-link-evidence
+          path: proof/
+          if-no-files-found: warn
+          retention-days: 7

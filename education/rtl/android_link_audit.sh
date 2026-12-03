@@ -81,3 +81,16 @@ grep -Fq '[libfribidi.so]' "$work/needed.txt"
 "$tools/llvm-readelf" -d "$prefix/lib/libfribidi.so" | tee "$work/soname.txt"
 grep 'SONAME' "$work/soname.txt" | grep -Fq '[libfribidi.so]'
 echo "PASS: $abi Android CMake dependency linkage and SONAME; no runtime or APK."
+
+# Optional disposable integration output; the default audit still cleans up.
+if [ -n "${2:-}" ]; then
+    dest="$2"
+    test ! -e "$dest"
+    mkdir -p "$dest"
+    cp -a "$prefix/." "$dest/"
+    mkdir -p "$dest/provenance"
+    git -C "$work/fribidi" rev-parse HEAD > "$dest/provenance/fribidi-commit.txt"
+    git -C "$work/harfbuzz" rev-parse HEAD > "$dest/provenance/harfbuzz-commit.txt"
+    git -C "$work/fribidi" archive --format=tar.gz -o "$dest/provenance/fribidi-source.tar.gz" HEAD
+    git -C "$work/harfbuzz" archive --format=tar.gz -o "$dest/provenance/harfbuzz-source.tar.gz" HEAD
+fi

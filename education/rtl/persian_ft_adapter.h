@@ -28,7 +28,7 @@ inline hb_blob_t *read_sfnt_table(hb_face_t *, hb_tag_t tag, void *data)
         HB_MEMORY_MODE_READONLY, bytes, std::free);
 }
 inline bool shape_ft_line(FT_Face ft, unsigned pixels, const std::u32string &line,
-        ShapedLine &out)
+        ShapedLine &out, bool force = false)
 {
     if (!ft || !pixels || pixels > 4096 || !FT_IS_SFNT(ft))
         return false;
@@ -38,7 +38,7 @@ inline bool shape_ft_line(FT_Face ft, unsigned pixels, const std::u32string &lin
             return false; // paragraph layout belongs to a later adapter
         rtl_text = rtl_text || needs_bidi(c);
     }
-    if (!rtl_text)
+    if (!rtl_text && !force)
         return false; // keep the original Latin rendering path exactly
     std::unique_ptr<hb_face_t, decltype(&hb_face_destroy)>
         face(hb_face_create_for_tables(read_sfnt_table, ft, nullptr), hb_face_destroy);
@@ -53,6 +53,45 @@ inline bool shape_ft_line(FT_Face ft, unsigned pixels, const std::u32string &lin
     for (const auto &g : out.glyphs)
         if (!g.glyph || g.glyph >= static_cast<unsigned long>(ft->num_glyphs))
             return false;
+    return true;
+}
+// Shape explicit logical line breaks; retain blank lines and original offsets.
+// Automatic wrapping and paragraph-wide BiDi resolution are separate concerns.
+struct PositionedLine {
+    ShapedLine shaped;
+    std::size_t start;
+    std::int64_t advance;
+};
+inline bool shape_ft_lines(FT_Face ft, unsigned pixels, const std::u32string &text,
+        std::vector<PositionedLine> &out)
+{
+    out.clear();
+    bool has_rtl = false;
+    for (auto c : text)
+        has_rtl = has_rtl || needs_bidi(c);
+    if (!has_rtl)
+        return false;
+    std::vector<PositionedLine> lines;
+    std::size_t start = 0;
+    for (;;) {
+        auto end = text.find_first_of(U"\r\n", start);
+        if (end == std::u32string::npos)
+            end = text.size();
+        PositionedLine line{{}, start, 0};
+        if (end != start) {
+            if (!shape_ft_line(ft, pixels, text.substr(start, end-start), line.shaped, true))
+                return false;
+            for (const auto &g : line.shaped.glyphs)
+                line.advance += g.x_advance;
+        }
+        lines.push_back(std::move(line));
+        if (end == text.size())
+            break;
+        start = end + 1;
+        if (text[end] == U'\r' && start < text.size() && text[start] == U'\n')
+            ++start;
+    }
+    out = std::move(lines);
     return true;
 }
 } // namespace dana

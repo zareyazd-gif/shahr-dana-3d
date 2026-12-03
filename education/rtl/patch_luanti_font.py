@@ -1,4 +1,4 @@
-"""Experimental single-line Luanti font adapter; exact source anchors, no APK."""
+"""Experimental explicit-line Luanti font adapter; exact source anchors, no APK."""
 import sys
 from pathlib import Path
 
@@ -35,28 +35,37 @@ bool CGUITTFont::loadDanaGlyph(u32 glyph_id) const
 u32 CGUITTFont::getGlyphIndexByChar(char32_t c) const''')
     src = replace_once(src, '\t// Start parsing characters.\n',
         '''	// Dana: draw logical Persian as positioned OpenType glyphs.
-	dana::ShapedLine shaped;
+	std::vector<dana::PositionedLine> lines;
 	bool shaped_ok = false;
 	try {
-		shaped_ok = dana::shape_ft_line(tt_face, size, utext, shaped);
+		shaped_ok = dana::shape_ft_lines(tt_face, size, utext, lines);
 	} catch (const std::exception &) {
 		// Keep the original font path available on shaping failure.
 	}
 	if (shaped_ok) {
-		s32 pen = 0;
-		for (const auto &g : shaped.glyphs) {
-			if (loadDanaGlyph(g.glyph)) {
-				const auto &glyph = Glyphs[g.glyph - 1];
-				auto *page = Glyph_Pages[glyph.glyph_page];
-				page->render_positions.emplace_back(
-					offset.X + std::lround((pen + g.x_offset) / 64.0) + glyph.offset.X,
-					offset.Y + font_metrics.ascender / 64 - glyph.offset.Y -
-						std::lround(g.y_offset / 64.0));
-				page->render_source_rects.push_back(glyph.source_rect);
-				page->render_colors.push_back(g.cluster < colors.size() ?
-					colors[g.cluster] : fallback_color);
+		s32 y = offset.Y;
+		for (const auto &line : lines) {
+			std::int64_t pen = 0;
+			const s32 width = std::lround(line.advance / 64.0);
+			const s32 x = hcenter ? position.UpperLeftCorner.X +
+				(position.getWidth() - width) / 2 :
+				(line.shaped.rtl ? position.LowerRightCorner.X - width : offset.X);
+			for (const auto &g : line.shaped.glyphs) {
+				if (loadDanaGlyph(g.glyph)) {
+					const auto &glyph = Glyphs[g.glyph - 1];
+					auto *page = Glyph_Pages[glyph.glyph_page];
+					const auto color_index = line.start + g.cluster;
+					page->render_positions.emplace_back(
+						x + std::lround((pen + g.x_offset) / 64.0) + glyph.offset.X,
+						y + font_metrics.ascender / 64 - glyph.offset.Y -
+							std::lround(g.y_offset / 64.0));
+					page->render_source_rects.push_back(glyph.source_rect);
+					page->render_colors.push_back(color_index < colors.size() ?
+						colors[color_index] : fallback_color);
+				}
+				pen += g.x_advance;
 			}
-			pen += g.x_advance;
+			y += lineHeight;
 		}
 	} else {
 	// Start parsing characters.
@@ -65,14 +74,15 @@ u32 CGUITTFont::getGlyphIndexByChar(char32_t c) const''')
     src = replace_once(src, 'core::dimension2d<u32> CGUITTFont::getDimension(const std::u32string& utext) const\n{',
         '''core::dimension2d<u32> CGUITTFont::getDimension(const std::u32string& utext) const
 {
-	// Match the single-line drawing path. Paragraph wrapping is not changed here.
+	// Match explicit-line drawing; automatic paragraph wrapping remains separate.
 	try {
-		dana::ShapedLine shaped;
-		if (dana::shape_ft_line(tt_face, size, utext, shaped)) {
-			s32 width = 0;
-			for (const auto &g : shaped.glyphs)
-				width += g.x_advance;
-			return core::dimension2d<u32>(std::max<s32>(0, std::lround(width / 64.0)), getLineHeight());
+		std::vector<dana::PositionedLine> lines;
+		if (dana::shape_ft_lines(tt_face, size, utext, lines)) {
+			std::int64_t width = 0;
+			for (const auto &line : lines)
+				width = std::max(width, line.advance);
+			return core::dimension2d<u32>(std::max<s32>(0, std::lround(width / 64.0)),
+				static_cast<u32>(lines.size()) * getLineHeight());
 		}
 	} catch (const std::exception &) {
 		// Keep the original measurement path available.

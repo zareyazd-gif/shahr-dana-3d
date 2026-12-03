@@ -6,6 +6,7 @@ on:
       - '.github/workflows/dana-release-preflight.yml'
       - 'education/prepare_release_candidate.py'
       - 'education/verify_gradle_assets.py'
+      - 'education/gradle_network_retry.sh'
       - 'education/patch_dana_play.py'
 permissions:
   contents: read
@@ -18,6 +19,7 @@ jobs:
       - name: Fetch exact original sources
         run: |
           set -euo pipefail
+          bash -n education/gradle_network_retry.sh
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg gettext fonts-dejavu-core python3-fonttools meson ninja-build cmake
           mkdir -p proof
@@ -178,17 +180,24 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
+      - name: Restore pinned Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: dana-gradle-linux-java17-${{ hashFiles('engine/android/build.gradle', 'engine/android/gradle/wrapper/gradle-wrapper.properties', 'engine/android/settings.gradle') }}
       - name: Produce only the actual Gradle asset ZIP
         run: |
           set -euo pipefail
           sdkmanager 'platforms;android-34' 'build-tools;35.0.0' 'ndk;29.0.14206865'
           cd engine/android
-          ./gradlew --no-daemon :app:zipAssets --dry-run | tee "$GITHUB_WORKSPACE/proof/asset-task-plan.txt"
+          bash "$GITHUB_WORKSPACE/education/gradle_network_retry.sh" "$GITHUB_WORKSPACE/proof/asset-task-plan.txt" ./gradlew --no-daemon :app:zipAssets --dry-run
           # Asset-only task graph must never assemble, package, sign or build native code.
           if grep -Ei '^:[^ ]*:(assemble|package|bundle|sign|externalNativeBuild|buildCMake|configureCMake)' "$GITHUB_WORKSPACE/proof/asset-task-plan.txt"; then
             echo 'Unexpected Android build task'; exit 1
           fi
-          ./gradlew --no-daemon :app:zipAssets 2>&1 | tee "$GITHUB_WORKSPACE/proof/asset-gradle.log"
+          bash "$GITHUB_WORKSPACE/education/gradle_network_retry.sh" "$GITHUB_WORKSPACE/proof/asset-gradle.log" ./gradlew --no-daemon :app:zipAssets
       - name: Verify actual asset archive contents
         run: |
           set -euo pipefail
@@ -209,11 +218,11 @@ jobs:
           PY
           bash education/rtl/android_link_audit.sh arm64-v8a "$PWD/engine/android/native/deps/arm64-v8a/DanaRTL"
           cd engine/android
-          ./gradlew --no-daemon :app:mergeReleaseNativeLibs --dry-run | tee "$GITHUB_WORKSPACE/proof/native-task-plan.txt"
+          bash "$GITHUB_WORKSPACE/education/gradle_network_retry.sh" "$GITHUB_WORKSPACE/proof/native-task-plan.txt" ./gradlew --no-daemon :app:mergeReleaseNativeLibs --dry-run
           if grep -Ei '^:[^ ]*:(assemble|package[^ ]*APK|packageRelease$|bundleRelease$|sign)' "$GITHUB_WORKSPACE/proof/native-task-plan.txt"; then
             echo 'Unexpected APK task'; exit 1
           fi
-          ./gradlew --no-daemon :app:mergeReleaseNativeLibs 2>&1 | tee "$GITHUB_WORKSPACE/proof/native-gradle.log"
+          bash "$GITHUB_WORKSPACE/education/gradle_network_retry.sh" "$GITHUB_WORKSPACE/proof/native-gradle.log" ./gradlew --no-daemon :app:mergeReleaseNativeLibs
           cd ../..
           # AGP must include both the actual engine and the imported shared library.
           merged="$(find engine/android/app/build/intermediates/merged_native_libs -type f -path '*/arm64-v8a/libluanti.so' -print -quit)"

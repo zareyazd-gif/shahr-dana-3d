@@ -32,8 +32,9 @@ def apply(root):
     end
     return minetest.formspec_escape(s)
 end'''),
-        ('"position[0.5,0.95]"..',
-         '''"position[0.5,0.95]"..
+        ('"position[0.5,0.95]"..\n\t\t"anchor[0.5,1]"..',
+         '''"position[0.5,0.5]"..
+        "anchor[0.5,0.5]"..
         "no_prepend[]bgcolor[#142D42;both;#0D213688]"..
         "style_type[label;textcolor=#F3F8FC]"..
         "style_type[textarea;textcolor=#F3F8FC;border=false]"..

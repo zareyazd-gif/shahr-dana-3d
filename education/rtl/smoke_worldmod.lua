@@ -55,6 +55,8 @@ local original_show=mt.show_formspec
 local seen={}
 mt.show_formspec=function(name,form,body)
     original_show(name,form,body)
+    -- close_formspec calls show_formspec with an empty body; that is not a new speech.
+    if body=="" then return end
     local step=form:match("^glitch_dialog:speech|glitch:after_dump|__n(%d+)$")
     if step then
         local n=tonumber(step)

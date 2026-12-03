@@ -1,0 +1,178 @@
+name: Dana integrated release source preflight (no APK)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dana-release-preflight.yml'
+      - 'education/prepare_release_candidate.py'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch exact original sources
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.1 lua-cjson espeak-ng ffmpeg gettext fonts-dejavu-core python3-fonttools
+          mkdir -p proof
+          git init engine
+          git -C engine remote add origin https://github.com/luanti-org/luanti.git
+          git -C engine fetch --depth 1 origin 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          git -C engine checkout --detach FETCH_HEAD
+          test "$(git -C engine rev-parse HEAD)" = 044ab8a35be38593aefd8fdde9601cc44754f3cc
+          git init engine/games/glitch
+          git -C engine/games/glitch remote add origin https://codeberg.org/Wuzzy/Glitch.git
+          git -C engine/games/glitch fetch --depth 1 origin aac3f400c1d855ba7f13e9ceca59eb71a9baa49d
+          git -C engine/games/glitch checkout --detach FETCH_HEAD
+          test "$(git -C engine/games/glitch rev-parse HEAD)" = aac3f400c1d855ba7f13e9ceca59eb71a9baa49d
+      - name: Stage verified game assets and engine patches
+        run: |
+          set -euo pipefail
+          python3 education/sync_bank.py --check
+          python3 education/generate_guide_audio.py education/mods/dana_education
+          python3 education/generate_robot_textures.py education/mods/dana_education
+          python3 education/generate_menu_background.py engine/textures/base/pack/dana_menu_background.png
+          cp education/mods/dana_education/textures/dana_robot_face.png engine/textures/base/pack/dana_robot_face.png
+          python3 education/fetch_quran_audio.py education/mods/dana_education > proof/quran-audio-provenance.json
+          cp education/QURAN-AUDIO.md education/mods/dana_education/
+          cp proof/quran-audio-provenance.json education/mods/dana_education/
+          python3 education/prepare_release_candidate.py engine | tee proof/game-preflight.txt
+          python3 education/patch_dana_touch.py engine
+          python3 education/rtl/patch_luanti_font.py engine
+          python3 education/rtl/link_android_engine.py engine
+          python3 education/rtl/patch_engine_locale.py engine
+          msgfmt --check-format -o /tmp/dana-fa.mo engine/po/fa/luanti.po
+          git -C engine diff --check
+      - name: Bundle Persian-capable fonts and verify glyphs
+        run: |
+          set -euxo pipefail
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core python3-fonttools
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf engine/fonts/Dana-Regular.ttf
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf engine/fonts/Dana-Bold.ttf
+          cp /usr/share/doc/fonts-dejavu-core/copyright proof/dana-font-license.txt
+          cp proof/dana-font-license.txt engine/games/glitch/mods/dana_education/DANA-FONT-LICENSE.txt
+          /usr/bin/python3 - <<'PY'
+          from pathlib import Path
+          from fontTools.ttLib import TTFont
+          required = set(map(ord, 'ابتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآأؤئء۰۱۲۳۴۵۶۷۸۹'))
+          for name in ('Dana-Regular.ttf', 'Dana-Bold.ttf'):
+              f = TTFont('engine/fonts/' + name)
+              missing = required - set(f.getBestCmap())
+              assert not missing, (name, missing)
+          p = Path('engine/src/defaultsettings.cpp')
+          s = p.read_text()
+          for old, new in [('Arimo-Regular.ttf', 'Dana-Regular.ttf'), ('Arimo-Bold.ttf', 'Dana-Bold.ttf'), ('Arimo-Italic.ttf', 'Dana-Regular.ttf'), ('Arimo-BoldItalic.ttf', 'Dana-Bold.ttf')]:
+              assert s.count(old) == 1, old
+              s = s.replace(old, new)
+          # Dialogs also use the mono font.
+          for old, new in [('Cousine-Regular.ttf','Dana-Regular.ttf'),('Cousine-Bold.ttf','Dana-Bold.ttf'),('Cousine-Italic.ttf','Dana-Regular.ttf'),('Cousine-BoldItalic.ttf','Dana-Bold.ttf')]:
+              assert s.count(old) == 1, old
+              s = s.replace(old,new)
+          old = 'settings->setDefault("language", "");'
+          assert s.count(old) == 1
+          s = s.replace(old, 'settings->setDefault("language", "fa");')
+          p.write_text(s)
+          PY
+          sha256sum engine/fonts/Dana-*.ttf > proof/dana-font-sha256.txt
+      - name: Bundle original Glitch with the engine
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('engine/android/app/build.gradle')
+          s = p.read_text()
+          anchor = '\t\t// compile translations'
+          assert s.count(anchor) == 1, 'Unexpected upstream Gradle structure'
+          addition = '''\t\tcopy {
+          \t\t\tfrom "${projRoot}/games/glitch" into "${assetsFolder}/games/glitch"
+          \t\t}
+          
+          '''
+          p.write_text(s.replace(anchor, addition + anchor))
+          PY
+          git -C engine diff -- android/app/build.gradle > proof/engine-packaging.patch
+      - name: Separate Android identity without changing original game
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('engine/android/app')
+          p = root / 'build.gradle'
+          s = p.read_text()
+          old = "applicationId 'net.minetest.minetest'"
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, "applicationId 'ir.ahaliebazar.shahrdana3d'"))
+          p = root / 'src/main/AndroidManifest.xml'
+          s = p.read_text()
+          old = 'android:authorities="net.minetest.minetest.fileprovider"'
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, 'android:authorities="ir.ahaliebazar.shahrdana3d.fileprovider"'))
+          p = root / 'src/main/java/net/minetest/minetest/GameActivity.java'
+          s = p.read_text()
+          old = '"net.minetest.minetest.fileprovider"'
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, 'getPackageName() + ".fileprovider"'))
+          for p in (root / 'src/main/res').glob('values*/strings.xml'):
+              s = p.read_text()
+              s = re.sub(r'(<string name="label">)[^<]*(</string>)', r'\g<1>شهر دانا سه‌بعدی\g<2>', s)
+              p.write_text(s)
+          assert 'شهر دانا' in (root/'src/main/res/values/strings.xml').read_text()
+          PY
+          git -C engine diff -- android/app > proof/engine-packaging.patch
+      - name: Install dedicated local launcher and force asset refresh
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('engine/builtin/mainmenu/init.lua')
+          s=p.read_text()
+          a='tv_main:add(tabs.local_game)'
+          assert s.count(a)==1
+          s=s.replace(a,'tv_main:add(dofile(menupath .. DIR_DELIM .. "tab_dana.lua"))')
+          for a in ['tv_main:add(tabs.play_online)','tv_main:add(tabs.content)','tv_main:add(tabs.about)','check_new_version()']:
+              assert s.count(a)==1
+              s=s.replace(a,'-- Dana: disabled public menu entry')
+          s=s.replace('local last_tab = core.settings:get("maintab_LAST")','local last_tab = "dana"')
+          p.write_text(s)
+          p=Path('engine/android/app/build.gradle')
+          s=p.read_text()
+          a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,a+' + 9'))
+          PY
+          cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
+          luac5.1 -p engine/builtin/mainmenu/tab_dana.lua
+          luac5.1 -p engine/builtin/mainmenu/init.lua
+          lua5.1 education/launcher/test_launcher.lua
+          git -C engine diff > proof/engine-packaging.patch
+      - name: Verify combined staged source, no APK
+        run: |
+          set -euo pipefail
+          git -C engine diff --check
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          engine=Path('engine')
+          game=engine/'games/glitch'
+          for rel in ('sounds/dana_guide_fa.ogg','sounds/dana_quran_fatiha.ogg','sounds/dana_quran_ikhlas.ogg','textures/dana_robot_face.png','questions.json','DANA-FONT-LICENSE.txt'):
+              assert (game/'mods/dana_education'/rel).stat().st_size>0,rel
+          assert len(list(game.glob('mods/*/locale/*.fa.tr')))==13
+          assert 'dana_rtl' in (engine/'src/CMakeLists.txt').read_text()
+          assert 'libfribidi.so' in (engine/'src/dana_rtl_android.cmake').read_text()
+          assert 'jump_id' in (engine/'src/gui/touchscreenlayout.cpp').read_text()
+          assert 'tab_dana.lua' in (engine/'builtin/mainmenu/init.lua').read_text()
+          assert 'ir.ahaliebazar.shahrdana3d' in (engine/'android/app/build.gradle').read_text()
+          files=[p for p in game.rglob('*') if p.is_file() and '.git' not in p.relative_to(game).parts]
+          Path('proof/game-source-manifest.sha256').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(game).as_posix()+'\n' for p in sorted(files)))
+          print('PASS: combined source assets and identity; no Android package built')
+          PY
+          test -z "$(find engine -type f -name '*.apk' -print -quit)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dana-release-source-preflight
+          path: proof/
+          retention-days: 7
+          if-no-files-found: warn

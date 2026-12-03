@@ -27,6 +27,7 @@ jobs:
           python3 education/rtl/patch_luanti_font.py engine
           python3 education/patch_dana_touch.py engine
           python3 education/rtl/link_desktop_engine.py engine
+          python3 education/rtl/patch_engine_locale.py engine
           git -C engine diff --check
       - name: Install native dependencies
         run: |
@@ -35,7 +36,7 @@ jobs:
             cmake ninja-build g++ pkg-config libsqlite3-dev libgmp-dev libjsoncpp-dev \
             libzstd-dev zlib1g-dev libpng-dev libjpeg-dev libgl1-mesa-dev libsdl2-dev \
             libfreetype-dev libluajit-5.1-dev libfribidi-dev libharfbuzz-dev \
-            xvfb xauth imagemagick fonts-dejavu-core espeak-ng ffmpeg
+            xvfb xauth xdotool imagemagick fonts-dejavu-core espeak-ng ffmpeg gettext
       - name: Link desktop engine and run native smoke tests
         run: |
           set -euo pipefail
@@ -44,7 +45,7 @@ jobs:
             -DCMAKE_C_FLAGS_RELEASE='-O1 -DNDEBUG' -DRUN_IN_PLACE=ON \
             -DBUILD_CLIENT=ON -DBUILD_SERVER=OFF -DBUILD_UNITTESTS=ON \
             -DBUILD_BENCHMARKS=OFF -DENABLE_LTO=OFF -DENABLE_SOUND=OFF \
-            -DENABLE_CURL=OFF -DENABLE_GETTEXT=OFF -DENABLE_OPENSSL=OFF \
+            -DENABLE_CURL=OFF -DENABLE_GETTEXT=ON -DENABLE_OPENSSL=OFF \
             -DENABLE_POSTGRESQL=OFF -DENABLE_LEVELDB=OFF -DENABLE_UPDATE_CHECKER=OFF
           cmake --build engine-build --target luanti --parallel 3
           test -x engine/bin/luanti

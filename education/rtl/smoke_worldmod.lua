@@ -5,6 +5,51 @@ local function marker(s)
     f:write("PASS\n")
     f:close()
 end
+
+-- CI-only measurement of actual player motion from client keyboard input.
+-- Use the original start area; no teleport, velocity or physics override.
+local function test_jump(name)
+    local p=assert(mt.get_player_by_name(name))
+    mt.close_formspec(name,"")
+    local previous,stable,elapsed,base,max_y,saw_key= nil,0,0,nil,nil,false
+    local function step(dt)
+        elapsed=elapsed+dt
+        local player=assert(mt.get_player_by_name(name))
+        local pos=player:get_pos()
+        if not base then
+            if previous and vector.distance(previous,pos)<0.02 then
+                stable=stable+dt
+            else
+                stable=0
+            end
+            previous=pos
+            if stable>=1.2 then
+                base=pos
+                max_y=pos.y
+                marker("dana-jump-input-ready")
+            end
+        else
+            local control=player:get_player_control()
+            saw_key=saw_key or control.jump
+            max_y=math.max(max_y,pos.y)
+            if saw_key and max_y-base.y>=0.18 and
+                    math.abs(pos.y-base.y)<0.12 and
+                    math.abs(pos.x-base.x)<0.5 and math.abs(pos.z-base.z)<0.5 then
+                local f=assert(io.open(mt.get_worldpath().."/dana-jump-motion.txt","w"))
+                f:write(("initial_y=%.4f\npeak_y=%.4f\nlanded_y=%.4f\n"):format(base.y,max_y,pos.y))
+                f:close()
+                marker("dana-jump-motion-pass")
+                marker("dana-smoke-pass")
+                mt.request_shutdown("Dana desktop smoke completed",false,0)
+                return
+            end
+        end
+        assert(elapsed<22,("jump input/motion failed: input=%s base=%s peak=%s"):format(tostring(saw_key),base and tostring(base.y) or "unstable",tostring(max_y)))
+        mt.after(0.05,step,0.05)
+    end
+    mt.after(0.05,step,0.05)
+end
+
 local function check(name,attempt)
     local p=mt.get_player_by_name(name)
     assert(p,"smoke player missing")
@@ -42,8 +87,7 @@ local function check(name,attempt)
                 mt.after(2,function()
                     marker("dana-guide-ready")
                     mt.after(7,function()
-                        marker("dana-smoke-pass")
-                        mt.request_shutdown("Dana desktop smoke completed",false,0)
+                        test_jump(name)
                     end)
                 end)
             end)

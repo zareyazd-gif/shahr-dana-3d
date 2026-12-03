@@ -8,6 +8,8 @@ on:
       - 'education/verify_gradle_assets.py'
       - 'education/gradle_network_retry.sh'
       - 'education/patch_dana_play.py'
+      - 'education/mods/dana_education/**'
+      - '.github/workflows/dana-release-build.yml'
 permissions:
   contents: read
 jobs:
@@ -144,7 +146,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 9'))
+          p.write_text(s.replace(a,a+' + 10'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua

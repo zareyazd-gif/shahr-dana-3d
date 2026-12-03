@@ -1,6 +1,11 @@
 -- Original geometric robot illustration; no external image, font or audio.
 -- Coordinates are in Luanti formspec units, relative to the supplied origin.
 local M={}
+-- Change displayed numerals only; never modify IDs, stored numbers or input syntax.
+local digits={["0"]="۰",["1"]="۱",["2"]="۲",["3"]="۳",["4"]="۴",["5"]="۵",["6"]="۶",["7"]="۷",["8"]="۸",["9"]="۹"}
+function M.fa_digits(value)
+    return (tostring(value):gsub("%d",digits))
+end
 -- Local education palette. Suppress the upstream neon theme only in Dana forms.
 function M.theme(form)
     local prefix,body=form:match("^(formspec_version%[4%]size%[[^%]]+%])(.*)$")

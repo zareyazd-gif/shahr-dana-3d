@@ -30,7 +30,9 @@ local function reward_key(kind, id)
 end
 local serial = 0
 local formname = "dana_education:practice"
-local esc = mt.formspec_escape
+local function esc(value)
+    return mt.formspec_escape(dana_ui.fa_digits(value))
+end
 local reminders = dofile(modpath .. "/prayer_reminder.lua")
 local function draw(player, message)
     local name = player:get_player_name()
@@ -53,7 +55,7 @@ local function draw(player, message)
     local token = i .. ":" .. serial
     sessions[name] = {index = i, token = token}
     local form = "formspec_version[4]size[12,9]box[0.35,0.28;11.3,0.65;#25495F]label[0.65,0.62;" ..
-        esc(challenge and challenge.kind == "round" and ("چالش شخصی | " .. challenge.step .. " / " .. math.min(5,#questions)) or ((challenge and event_titles[challenge.kind] or "دانا | تمرین") .. " " .. i .. " / " .. #questions)) ..
+        esc(challenge and challenge.kind == "round" and ("چالش شخصی | " .. challenge.step .. " از " .. math.min(5,#questions)) or ((challenge and event_titles[challenge.kind] or "دانا | تمرین") .. " " .. i .. " از " .. #questions)) ..
         "]box[0.45,1.05;11.1,1.75;#203B50]textarea[0.7,1.18;10.6,1.45;;;" .. esc(q.prompt) .. "]"
     for j = 1, 4 do
         form = form .. "button[" .. (0.65 + ((j-1)%2)*5.45) .. "," ..
@@ -330,7 +332,7 @@ local function open_reminders(player, message)
         "formspec_version[4]size[11,7]label[0.6,0.6;یادآوری نماز]" ..
         "textarea[0.6,1.3;9.8,1.7;;;" .. esc("با کمک بزرگ‌تر، ساعت‌های محلی یادآوری را وارد کن. این ساعت‌ها اوقات شرعی محاسبه‌شده نیستند. حداکثر پنج ساعت، با ویرگول انگلیسی جدا شوند.") .. "]" ..
         "field[0.8,3.55;9.4,0.9;dana_times;مانند 12:30,18:15;" ..
-            esc(mt.settings:get("dana_prayer_times") or "") .. "]" ..
+            mt.formspec_escape(mt.settings:get("dana_prayer_times") or "") .. "]" ..
         "field_close_on_enter[dana_times;false]" ..
         "label[0.8,4.05;" .. esc(message or "برای خاموش کردن، کادر را خالی ذخیره کن.") .. "]" ..
         "button[0.8,4.8;4.5,0.9;dana_reminder_save;ذخیره]" ..

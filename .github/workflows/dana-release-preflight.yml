@@ -5,12 +5,13 @@ on:
     paths:
       - '.github/workflows/dana-release-preflight.yml'
       - 'education/prepare_release_candidate.py'
+      - 'education/verify_gradle_assets.py'
 permissions:
   contents: read
 jobs:
   preflight:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Fetch exact original sources
@@ -168,6 +169,29 @@ jobs:
           Path('proof/game-source-manifest.sha256').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(game).as_posix()+'\n' for p in sorted(files)))
           print('PASS: combined source assets and identity; no Android package built')
           PY
+          test -z "$(find engine -type f -name '*.apk' -print -quit)"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Produce only the actual Gradle asset ZIP
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-34' 'build-tools;35.0.0' 'ndk;29.0.14206865'
+          cd engine/android
+          ./gradlew --no-daemon :app:zipAssets --dry-run | tee "$GITHUB_WORKSPACE/proof/asset-task-plan.txt"
+          # Asset-only task graph must never assemble, package, sign or build native code.
+          if grep -Ei '^:[^ ]*:(assemble|package|bundle|sign|externalNativeBuild|buildCMake|configureCMake)' "$GITHUB_WORKSPACE/proof/asset-task-plan.txt"; then
+            echo 'Unexpected Android build task'; exit 1
+          fi
+          ./gradlew --no-daemon :app:zipAssets 2>&1 | tee "$GITHUB_WORKSPACE/proof/asset-gradle.log"
+      - name: Verify actual asset archive contents
+        run: |
+          set -euo pipefail
+          python3 education/verify_gradle_assets.py engine proof/game-source-manifest.sha256 | tee proof/asset-verification.txt
           test -z "$(find engine -type f -name '*.apk' -print -quit)"
       - uses: actions/upload-artifact@v4
         if: always()

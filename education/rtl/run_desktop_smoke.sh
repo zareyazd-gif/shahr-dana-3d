@@ -57,8 +57,8 @@ find_window() {
         echo "Cannot locate game window; see jump-window-diagnostics.txt" >&2
         exit 1
     fi
-    echo "Selected window=$win" >>>"$proof/jump-window-diagnostics.txt"
-    xdotool getwindowname "$win" >>>"$proof/jump-window-diagnostics.txt" || true
+    echo "Selected window=$win" >>"$proof/jump-window-diagnostics.txt"
+    xdotool getwindowname "$win" >>"$proof/jump-window-diagnostics.txt" || true
     xdotool windowfocus --sync "$win"
 }
 for i in $(seq 1 155); do

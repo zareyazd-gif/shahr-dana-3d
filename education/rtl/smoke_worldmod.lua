@@ -119,7 +119,11 @@ local function check(name,attempt)
         end)
     end
     -- Wait for the natural UI button sequence from the client.
-    assert(p:get_meta():get_int(key)==0,"question opened before user finished intro")
+    -- The GUI may have already finished by the time the robot check completes.
+    -- The emitted-question observer above verifies ordering regardless of timing.
+    if p:get_meta():get_int(key)==1 then
+        assert(seen[7],"question opened before user finished intro")
+    end
     mt.after(1,verify_intro,1)
 end
 mt.register_on_joinplayer(function(p)

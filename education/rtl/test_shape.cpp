@@ -43,7 +43,19 @@ int main(int argc, char **argv)
     auto split = shape_line(font, U"ب‌ب");
     assert(join.glyphs.size() == 2 && split.glyphs.size() == 2);
     assert(join.glyphs[0].glyph != split.glyphs[0].glyph);
-    assert(split.glyphs[0].cluster == 2 && split.glyphs[1].cluster == 0);
+    // HarfBuzz merges the removed ZWNJ into the following visual cluster.
+    // The cluster is a logical span start, not necessarily a visible letter.
+    assert(split.glyphs[0].cluster == 1 && split.glyphs[1].cluster == 0);
+    assert(split.glyphs[0].glyph == split.glyphs[1].glyph);
+    assert(join.glyphs[0].glyph != join.glyphs[1].glyph);
+    // Repeated shaping must preserve the same glyph/cluster order.
+    auto again = shape_line(font, U"ب‌ب");
+    assert(again.glyphs.size() == split.glyphs.size());
+    for (unsigned i = 0; i < again.glyphs.size(); ++i) {
+        assert(again.glyphs[i].glyph == split.glyphs[i].glyph);
+        assert(again.glyphs[i].cluster == split.glyphs[i].cluster);
+        assert(again.glyphs[i].x_advance == split.glyphs[i].x_advance);
+    }
     assert(shape_line(font, U"").glyphs.empty());
     hb_font_destroy(font);
     hb_face_destroy(face);

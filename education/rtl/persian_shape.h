@@ -13,7 +13,7 @@
 namespace dana {
 struct PositionedGlyph {
     hb_codepoint_t glyph;
-    unsigned cluster; // original UTF-32 index, not a byte offset
+    unsigned cluster; // UTF-32 cluster start; may include an invisible control or combining mark
     hb_position_t x_advance, y_advance, x_offset, y_offset;
 };
 struct ShapedLine {

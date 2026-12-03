@@ -18,6 +18,12 @@ jobs:
       - run: python3 -m pip install openpyxl==3.1.5
       - run: python3 education/test_bank_excel.py
       - run: python3 education/test_draft_bank.py
+      - name: Test offline Persian visual-line preparation without Android build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libfribidi-dev g++ pkg-config
+          g++ -std=c++17 -Wall -Wextra -Werror education/rtl/test_visual_line.cpp $(pkg-config --cflags --libs fribidi) -o /tmp/dana-rtl-test
+          /tmp/dana-rtl-test
       - name: Assemble complete draft review workbook
         run: python3 education/draft_bank.py /tmp/dana-all-drafts.csv /tmp/dana-all-drafts.xlsx
       - uses: actions/upload-artifact@v4

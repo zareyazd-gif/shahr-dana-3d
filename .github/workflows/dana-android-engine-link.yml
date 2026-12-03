@@ -23,7 +23,9 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends meson ninja-build cmake curl unzip
+          sudo apt-get install -y --no-install-recommends meson ninja-build cmake curl unzip gettext
+          command -v msgfmt
+          msgfmt --version
           sdkmanager 'ndk;29.0.14206865'
           git init engine
           git -C engine remote add origin https://github.com/luanti-org/luanti.git
@@ -39,6 +41,10 @@ jobs:
           sha256sum deps.zip > proof/upstream-deps-sha256.txt
           unzip -q deps.zip -d engine/android/native/deps
           test -f engine/android/native/deps/arm64-v8a/Freetype/libfreetype.a
+          test -f engine/android/native/deps/arm64-v8a/Iconv/include/iconv.h
+          test -f engine/android/native/deps/arm64-v8a/Iconv/libiconv.a
+          test -f engine/android/native/deps/arm64-v8a/Gettext/include/libintl.h
+          test -f engine/android/native/deps/arm64-v8a/Gettext/libintl.a
           bash education/rtl/android_link_audit.sh arm64-v8a "$PWD/engine/android/native/deps/arm64-v8a/DanaRTL"
       - name: Link actual Android native engine without Gradle or APK
         run: |
@@ -51,7 +57,20 @@ jobs:
             -DCMAKE_C_FLAGS_RELEASE='-O1 -DNDEBUG' \
             -DBUILD_CLIENT=ON -DBUILD_SERVER=OFF -DBUILD_UNITTESTS=OFF \
             -DBUILD_BENCHMARKS=OFF -DENABLE_LTO=OFF -DENABLE_SOUND=ON \
-            -DENABLE_CURL=ON -DENABLE_GETTEXT=ON -DENABLE_UPDATE_CHECKER=OFF
+            -DENABLE_CURL=ON -DENABLE_GETTEXT=ON -DENABLE_UPDATE_CHECKER=OFF \
+            -DGETTEXT_MSGFMT="$(command -v msgfmt)" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            2>&1 | tee proof/configure.log
+          grep -F 'GetText enabled' proof/configure.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          rows=json.loads(Path('engine-build/compile_commands.json').read_text())
+          matches=[r for r in rows if r['file'].endswith('/src/util/string.cpp')]
+          assert len(matches)==1, len(matches)
+          command=matches[0].get('command') or ' '.join(matches[0]['arguments'])
+          assert '/Iconv/include' in command, 'Iconv include directory missing'
+          print('PASS: real Android string conversion compilation uses bundled Iconv')
+          PY
           cmake --build engine-build --target luanti --parallel 3
           so="$(find engine-build -type f -name libluanti.so -print -quit)"
           test -n "$so"

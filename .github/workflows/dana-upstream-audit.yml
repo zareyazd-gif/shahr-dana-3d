@@ -6,6 +6,7 @@ on:
       - '.github/workflows/dana-upstream-audit.yml'
       - 'education/audit_glitch.py'
       - 'education/patch_glitch_events.py'
+      - 'education/patch_dana_play.py'
       - 'education/mods/dana_education/lands.lua'
 permissions:
   contents: read
@@ -35,8 +36,14 @@ jobs:
           python3 education/patch_glitch_events.py upstream
           git -C upstream diff --check
           test "$(git -C upstream diff --name-only | wc -l)" -eq 3
+          python3 education/patch_dana_play.py upstream
+          test "$(git -C upstream diff --name-only | wc -l)" -eq 6
+          git -C upstream diff --check
           for path in $(git -C upstream diff --name-only); do luac5.1 -p "upstream/$path"; done
           git -C upstream diff > upstream-event-hooks.patch
+          grep -F 'playerphysics.add_physics_factor(player, "jump", "disable_jump", 0.65)' upstream/mods/glitch_player/init.lua
+          grep -F 'pcall(dana_education.on_intro_completed, player)' upstream/mods/glitch_dialog/register.lua
+          ! grep -F 'dofile(minetest.get_modpath("glitch_dialog").."/nojump.lua")' upstream/mods/glitch_dialog/init.lua
           python3 - <<'PY'
           import re
           from pathlib import Path

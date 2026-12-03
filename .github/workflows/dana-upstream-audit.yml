@@ -7,6 +7,9 @@ on:
       - 'education/audit_glitch.py'
       - 'education/patch_glitch_events.py'
       - 'education/patch_dana_play.py'
+      - 'education/patch_dana_touch.py'
+      - 'education/patch_glitch_locale.py'
+      - 'education/glitch-extra-fa.json'
       - 'education/mods/dana_education/lands.lua'
 permissions:
   contents: read
@@ -57,11 +60,27 @@ jobs:
           assert set(mapped)<=available, set(mapped)-available
           print("PASS: eight regions mapped to existing upstream level IDs:",mapped)
           PY
+      - name: Validate complete selected Persian catalogs
+        run: |
+          python3 education/patch_glitch_locale.py upstream
+      - name: Verify touch adapter against exact Luanti source without compiling
+        run: |
+          set -euo pipefail
+          git init engine-audit
+          git -C engine-audit remote add origin https://github.com/luanti-org/luanti.git
+          git -C engine-audit fetch --depth 1 origin refs/tags/5.15.2
+          git -C engine-audit checkout --detach FETCH_HEAD
+          python3 education/patch_dana_touch.py engine-audit
+          git -C engine-audit diff --check
+          test "$(git -C engine-audit diff --name-only)" = src/gui/touchscreenlayout.cpp
+          git -C engine-audit diff > upstream-touch.patch
+          grep -F 'data.emplace(jump_id, default_data.at(jump_id));' engine-audit/src/gui/touchscreenlayout.cpp
       - uses: actions/upload-artifact@v4
         with:
           name: dana-upstream-audit
           path: |
             upstream-audit.txt
             upstream-event-hooks.patch
+            upstream-touch.patch
           if-no-files-found: error
           retention-days: 7

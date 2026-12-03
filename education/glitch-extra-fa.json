@@ -1,0 +1,284 @@
+{
+  "glitch_levels": [
+    [
+      "Gateway to @1",
+      "دروازه ورود به @1"
+    ],
+    [
+      "@1 (bypassed)",
+      "@1 (بدون شرط عبور)"
+    ],
+    [
+      "@1",
+      "@1"
+    ],
+    [
+      "Electrons required: @1",
+      "الکترون مورد نیاز: @1"
+    ],
+    [
+      "Hold down Aux1 to use the gateway",
+      "برای عبور، دکمه کمکی را نگه دار"
+    ],
+    [
+      "Unlock (or lock) all gateways",
+      "باز یا بسته کردن همه دروازه‌ها"
+    ],
+    [
+      "The gateways are now locked and may require electrons to work.",
+      "دروازه‌ها بسته‌اند و ممکن است به الکترون نیاز داشته باشند."
+    ],
+    [
+      "All gateways are now unlocked.",
+      "همه دروازه‌ها باز شدند."
+    ],
+    [
+      "Void Pipe",
+      "لوله خلأ"
+    ],
+    [
+      "Data Cube Center",
+      "مرکز مکعب داده"
+    ],
+    [
+      "Powerslide Playground",
+      "زمین بازی سرخوردن"
+    ],
+    [
+      "Powerslide Sector",
+      "منطقه سرخوردن سریع"
+    ],
+    [
+      "Transport Pipes",
+      "لوله‌های جابه‌جایی"
+    ],
+    [
+      "Super Slope Sliding Sector",
+      "منطقه شیب‌های بلند"
+    ],
+    [
+      "Far Lands",
+      "سرزمین‌های دور"
+    ],
+    [
+      "Hub",
+      "مرکز شهر"
+    ],
+    [
+      "Tower",
+      "برج"
+    ],
+    [
+      "Launching Sector",
+      "منطقه سکوی پرتاب"
+    ],
+    [
+      "Climbing Sector",
+      "منطقه صعود"
+    ],
+    [
+      "System Core",
+      "هسته سامانه"
+    ],
+    [
+      "The System",
+      "سامانه"
+    ],
+    [
+      "Teleport yourself to a given level",
+      "رفتن به مرحله مشخص"
+    ],
+    [
+      "<level> [<spawn number>]",
+      "<مرحله> [<شماره شروع>]"
+    ],
+    [
+      "No player.",
+      "بازیکنی وجود ندارد."
+    ],
+    [
+      "Can't change level now!",
+      "اکنون نمی‌توان مرحله را تغییر داد!"
+    ],
+    [
+      "Invalid spawn number!",
+      "شماره شروع نامعتبر است!"
+    ],
+    [
+      "Level ID does not exist! (use “/list_levels” for a list)",
+      "شناسه مرحله وجود ندارد! (فهرست با /list_levels)"
+    ],
+    [
+      "Level spawn number does not exist!",
+      "شماره شروع این مرحله وجود ندارد!"
+    ],
+    [
+      "Restart the current level",
+      "شروع دوباره مرحله فعلی"
+    ],
+    [
+      "Restart in progress.",
+      "در حال شروع دوباره."
+    ],
+    [
+      "Shows a list of all levels",
+      "نمایش فهرست همه مراحل"
+    ],
+    [
+      "* @1 (@2)",
+      "* @1 (@2)"
+    ],
+    [
+      "List of levels:",
+      "فهرست مراحل:"
+    ],
+    [
+      "Electrons saved!",
+      "الکترون‌ها ذخیره شدند!"
+    ]
+  ],
+  "glitch_npcs": [
+    [
+      "NPC: @1",
+      "شخصیت راهنما: @1"
+    ],
+    [
+      "Void Helper",
+      "راهنمای خلأ"
+    ],
+    [
+      "Gateway Helper",
+      "راهنمای دروازه"
+    ],
+    [
+      "Savezone Helper",
+      "راهنمای محل ذخیره"
+    ],
+    [
+      "Distortion Denier",
+      "شخصیت منکر اختلال"
+    ],
+    [
+      "Distortion Worrier",
+      "شخصیت نگران اختلال"
+    ],
+    [
+      "Powerslide Master",
+      "استاد سرخوردن سریع"
+    ],
+    [
+      "Slope Master",
+      "استاد شیب‌نوردی"
+    ],
+    [
+      "Launch Master",
+      "استاد پرتاب"
+    ],
+    [
+      "Climb Master",
+      "استاد صعود"
+    ]
+  ],
+  "glitch_screen": [
+    [
+      "The End",
+      "پایان"
+    ]
+  ],
+  "glitch_game_meta": [
+    [
+      "Glitch",
+      "شهر دانا"
+    ],
+    [
+      "You’re lost in cyberspace. Collect electrons, unlock new sectors and find your true destination.",
+      "در دنیای دیجیتال گم شده‌ای. الکترون‌ها را جمع کن، مناطق تازه را باز کن و مقصدت را پیدا کن."
+    ]
+  ],
+  "glitch_no_multiplayer": [
+    [
+      "This is not a multiplayer game! Please disable server hosting and try again.",
+      "این بازی تک‌نفره است! میزبانی سرور را خاموش کن و دوباره تلاش کن."
+    ]
+  ],
+  "glitch_check_movement_settings": [
+    [
+      "WARNING: The player movement settings are not at the recommended values for Glitch. The physics might not work as intended!",
+      "هشدار: تنظیمات حرکت با مقادیر پیشنهادی بازی یکسان نیست. ممکن است حرکت درست کار نکند!"
+    ],
+    [
+      "Please exit the game and reset the following Luanti settings to their default value:",
+      "از بازی خارج شو و تنظیمات زیر را به مقدار پیش‌فرض برگردان:"
+    ],
+    [
+      ", ",
+      "، "
+    ],
+    [
+      "You quit. Remember, Glitch expects the following Luanti settings to be reset to the default value: @1",
+      "از بازی خارج شدی. این تنظیمات را به حالت پیش‌فرض برگردان: @1"
+    ],
+    [
+      "Exit game",
+      "خروج از بازی"
+    ],
+    [
+      "Continue playing anyway",
+      "ادامه بازی"
+    ],
+    [
+      "Okay, have fun!",
+      "بسیار خوب، از بازی لذت ببر!"
+    ]
+  ],
+  "glitch_entities": [
+    [
+      "+@1",
+      "+@1"
+    ],
+    [
+      "Show the list of your collected electrons",
+      "نمایش فهرست الکترون‌های جمع‌شده"
+    ],
+    [
+      "No player.",
+      "بازیکنی وجود ندارد."
+    ],
+    [
+      "Nothing collected.",
+      "هنوز چیزی جمع نشده است."
+    ],
+    [
+      "Safe electrons: @1",
+      "الکترون‌های ذخیره‌شده: @1"
+    ],
+    [
+      "All electrons: @1",
+      "همه الکترون‌ها: @1"
+    ],
+    [
+      "Remove all your collected and saved electrons (cannot be undone)",
+      "حذف همه الکترون‌های جمع‌شده و ذخیره‌شده (غیرقابل بازگشت)"
+    ],
+    [
+      "All your electrons are now gone.",
+      "همه الکترون‌ها حذف شدند."
+    ],
+    [
+      "Electron Spawner",
+      "سازنده الکترون"
+    ],
+    [
+      "Cube Spawner",
+      "سازنده مکعب"
+    ],
+    [
+      "Ability Spawner",
+      "سازنده توانایی"
+    ],
+    [
+      "Falling Bit Spawner",
+      "سازنده بیت سقوط‌کننده"
+    ]
+  ]
+}

@@ -1,5 +1,9 @@
 name: Dana verified ARM64 test APK
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/dana-test-release-approval.json'
   workflow_dispatch:
     inputs:
       desktop_run:
@@ -28,6 +32,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Require exact-commit acceptance before any build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,6 +44,18 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
+          approved_sha="$GITHUB_SHA"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            approval=".github/dana-test-release-approval.json"
+            # The approval-only commit may not change ANY tested source or workflow.
+            test "$(git diff --name-only HEAD^ HEAD)" = "$approval"
+            approved_sha="$(jq -er '.source_sha' "$approval")"
+            test "$approved_sha" = "$(git rev-parse HEAD^)"
+            DESKTOP_RUN="$(jq -er '.desktop_run|tostring' "$approval")"
+            PREFLIGHT_RUN="$(jq -er '.preflight_run|tostring' "$approval")"
+            PILOT_RUN="$(jq -er '.pilot_run|tostring' "$approval")"
+            VISUAL_REVIEW="$(jq -er '.visual_review' "$approval")"
+          fi
           test "$VISUAL_REVIEW" = true
           mkdir -p proof
           for item in "$DESKTOP_RUN:dana-engine-link-audit.yml" "$PREFLIGHT_RUN:dana-release-preflight.yml" "$PILOT_RUN:dana-education-check.yml"; do
@@ -45,8 +63,9 @@ jobs:
             workflow="${item#*:}"
             [[ "$id" =~ ^[0-9]+$ ]]
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" > "proof/gate-$id.json"
-            jq -e --arg sha "$GITHUB_SHA" --arg path ".github/workflows/$workflow" '.status=="completed" and .conclusion=="success" and .head_sha==$sha and .head_branch=="main" and .path==$path' "proof/gate-$id.json" >/dev/null
+            jq -e --arg sha "$approved_sha" --arg path ".github/workflows/$workflow" '.status=="completed" and .conclusion=="success" and .head_sha==$sha and .head_branch=="main" and .path==$path' "proof/gate-$id.json" >/dev/null
           done
+          printf '%s\n' "$approved_sha" > proof/accepted-source-commit.txt
       - name: Fetch exact original sources
         run: |
           set -euo pipefail

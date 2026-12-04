@@ -5,6 +5,8 @@ on:
     paths:
       - 'education/**'
       - '.github/workflows/dana-education-check.yml'
+      - '.github/workflows/dana-release-preflight.yml'
+      - '.github/workflows/dana-release-build.yml'
 permissions:
   contents: read
 jobs:

@@ -8,6 +8,10 @@ on:
       - 'education/verify_gradle_assets.py'
       - 'education/gradle_network_retry.sh'
       - 'education/patch_dana_play.py'
+      - 'education/dana_opening.py'
+      - 'education/generate_guide_audio.py'
+      - 'education/rtl/smoke_worldmod.lua'
+      - 'education/rtl/test_dana_opening.lua'
       - 'education/mods/dana_education/**'
       - '.github/workflows/dana-release-build.yml'
 permissions:

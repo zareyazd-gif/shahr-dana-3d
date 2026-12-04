@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from dana_opening import OPENING
 
 CLIPS = {
     "dana_guide_fa": "سَلام، دُوستِ دانا! سُؤال رو با دِقَّت بِخون. اَگَر جَواب دُرُست نَبود، دوبارِه تَلاش کُن.",
@@ -47,7 +48,9 @@ def main():
     speech = shutil.which("espeak-ng") or shutil.which("espeak")
     if not speech:
         raise RuntimeError("eSpeak NG is required")
-    for name, phrase in CLIPS.items():
+    clips = dict(CLIPS)
+    clips.update((f"dana_intro_{index}", phrase) for index, phrase in enumerate(OPENING, 1))
+    for name, phrase in clips.items():
         render(speech, args.modpath / "sounds" / (name + ".ogg"), phrase)
 
 

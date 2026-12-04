@@ -64,6 +64,8 @@ mt.show_formspec=function(name,form,body)
         assert(body:find("no_prepend[]",1,true),"story theme missing")
         if n==1 then assert(body:find("چه اتفاقی افتاد؟",1,true),"opening story is not Persian") end
         assert(n>=1 and n<=7,"unexpected opening speech")
+        assert(body:find("روبات دانا",1,true) and body:find(";dana_skip;شروع بازی]",1,true),
+            "missing Dana narrator or skip button")
         if n>1 then assert(seen[n-1],"opening speech skipped") end
         seen[n]=true
         marker("dana-intro-step-"..n)

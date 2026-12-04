@@ -76,6 +76,7 @@ jobs:
           python3 education/generate_guide_audio.py education/mods/dana_education
           python3 education/generate_robot_textures.py education/mods/dana_education
           python3 education/rtl/prepare_smoke_game.py engine
+          lua5.1 education/rtl/test_dana_opening.lua engine/games/glitch
       - name: Run real singleplayer smoke session without APK
         run: xvfb-run -a -s '-screen 0 1280x800x24' bash education/rtl/run_desktop_smoke.sh engine proof
       - uses: actions/upload-artifact@v4

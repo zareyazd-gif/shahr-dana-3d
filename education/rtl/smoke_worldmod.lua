@@ -60,9 +60,10 @@ mt.show_formspec=function(name,form,body)
     local step=form:match("^glitch_dialog:speech|glitch:after_dump|__n(%d+)$")
     if step then
         local n=tonumber(step)
-        assert(body:find("ادامه",1,true),"opening continue is not Persian")
+        local next_label=n==7 and "تمرین اول" or "ادامه داستان"
+        assert(body:find(";dialog_continue;"..next_label.."]",1,true),"opening continue is not Persian")
         assert(body:find("no_prepend[]",1,true),"story theme missing")
-        if n==1 then assert(body:find("چه اتفاقی افتاد؟",1,true),"opening story is not Persian") end
+        if n==1 then assert(body:find("راهنمای تو",1,true),"opening narration text missing") end
         assert(n>=1 and n<=7,"unexpected opening speech")
         assert(body:find("روبات دانا",1,true) and body:find(";dana_skip;شروع بازی]",1,true),
             "missing Dana narrator or skip button")

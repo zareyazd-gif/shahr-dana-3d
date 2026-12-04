@@ -3,7 +3,10 @@ local M={}
 function M.new(mt,modpath)
     local self={}
     local handles={}
-    local allowed={dana_guide_fa=true,dana_quran_fatiha=true,dana_quran_ikhlas=true}
+    local allowed={
+        dana_guide_fa=true,dana_quran_fatiha=true,dana_quran_ikhlas=true,
+        dana_praise_1=true,dana_praise_2=true,dana_praise_3=true,
+    }
     function self.available(clip)
         clip=clip or "dana_guide_fa"
         if not allowed[clip] then return false end

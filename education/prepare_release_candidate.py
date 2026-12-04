@@ -4,6 +4,7 @@ from pathlib import Path
 from rtl.prepare_smoke_game import *  # executes existing exact game integration
 # The imported assembly is intentionally identical to the successful desktop smoke.
 allowed = {
+    "mods/glitch_ambience/init.lua",
     "mods/glitch_entities/level.lua", "mods/glitch_levels/gateways.lua",
     "mods/glitch_levels/api.lua", "mods/glitch_player/init.lua",
     "mods/glitch_dialog/init.lua", "mods/glitch_dialog/register.lua",
@@ -26,4 +27,4 @@ for path in changed:
     subprocess.run(["luac5.1","-p",str(game/path)],check=True)
 for path in (game/"mods/dana_education").rglob("*.lua"):
     subprocess.run(["luac5.1","-p",str(path)],check=True)
-print("PASS: exact nine modified upstream files, thirteen Persian catalogs, original tracked files preserved")
+print("PASS: exact ten modified upstream files, thirteen Persian catalogs, original tracked files preserved")

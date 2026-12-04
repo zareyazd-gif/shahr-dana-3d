@@ -64,7 +64,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dana-persian-guide-audio
-          path: education/mods/dana_education/sounds/dana_guide_fa.ogg
+          path: |
+            education/mods/dana_education/sounds/dana_guide_fa.ogg
+            education/mods/dana_education/sounds/dana_praise_*.ogg
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -93,10 +95,17 @@ jobs:
             get_meta = function() return meta end,
           }
           local form, cmd, receive, leave, respawn, body
+          local praises = {}
           minetest = {
             get_modpath = function() return dir end,
             get_current_modname = function() return "dana_education" end,
             parse_json = cjson.decode,
+            sound_play = function(clip, spec)
+              assert(spec.to_player == "pilot" and not spec.loop)
+              praises[#praises+1] = clip
+              return #praises
+            end,
+            sound_stop = function() end,
             formspec_escape = function(s) return s end,
             show_formspec = function(_, id, content) form = id; body = content end,
             register_chatcommand = function(_, def) cmd = def.func end,
@@ -129,6 +138,8 @@ jobs:
           assert(dana_education.get_progress(player).points == 0)
           assert(receive(player, form, {dana_start=true}))
           assert(not form:match("^dana_education:menu:"))
+          assert(receive(player, "", {dana_robot=true}))
+          assert(form:match("^dana_education:practice:"))
           local first = form
           assert(body:find(ui.fa_digits(q[1].prompt),1,true))
           for i=1,4 do
@@ -137,7 +148,7 @@ jobs:
           local wrong = q[1].correct % 4 + 1
           assert(receive(player, form, {["a"..wrong]=true}))
           assert(meta:get_int("dana_education:points")==0)
-          assert(form ~= first)
+          assert(form ~= first and #praises == 0)
           assert(body:find("دوباره امتحان کن", 1, true))
           assert(not body:find(ui.fa_digits(q[1].explanation), 1, true))
           receive(player, first, {["a"..q[1].correct]=true})
@@ -150,6 +161,7 @@ jobs:
           for i=1,#q do
             assert(receive(player, form, {["a"..q[i].correct]=true}))
             assert(meta:get_int("dana_education:points")==i)
+            assert(#praises == i and praises[i] == "dana_praise_" .. ((i-1)%3+1))
             assert(meta:get_int("dana_education:next")==i+1)
             if i==1 then
               receive(player, first, {["a"..q[1].correct]=true})

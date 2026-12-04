@@ -429,7 +429,7 @@ mt.register_on_player_receive_fields(function(player, form, fields)
         return true
     end
     if form == "" and fields.dana_robot then
-        open_guide(player)
+        open_practice(player)
         return true
     end
     if form == "" and fields.dana_practice then
@@ -457,6 +457,10 @@ mt.register_on_player_receive_fields(function(player, form, fields)
     end
     if not selected then return true end
     local q = questions[i]
+    if selected == q.correct then
+        local praise = (i - 1) % 3 + 1
+        guide_audio.play(name, "dana_praise_" .. praise)
+    end
     if active and active.kind == "round" then
         if selected ~= q.correct then
             active.retried=true
@@ -528,7 +532,7 @@ end)
 -- Only enable the local budget on the real singleplayer engine.
 if mt.is_singleplayer and mt.is_singleplayer() then
     if mt.register_entity and mt.add_entity and mt.get_connected_players and mt.get_node_or_nil and mt.register_on_shutdown then
-        dofile(modpath .. "/robot_companion.lua").install(mt,open_guide)
+        dofile(modpath .. "/robot_companion.lua").install(mt,open_practice)
     end
     assert(loadfile(modpath .. "/budget_runtime.lua"))(mt, dofile(modpath .. "/budget.lua"))
     if mt.settings and mt.chat_send_player then reminders.install(mt) end

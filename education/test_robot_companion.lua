@@ -55,6 +55,8 @@ local previous=objects[1]:get_pos().x
 step(0.7); assert(spawned==1 and objects[1]:get_pos().x>previous)
 d.on_rightclick(objects[1].entity,other); assert(opened==0)
 d.on_rightclick(objects[1].entity,p); assert(opened==1)
+d.on_punch(objects[1].entity,other); assert(opened==1)
+d.on_punch(objects[1].entity,p); assert(opened==2)
 p.pos={x=100,y=0,z=100}; step(0.7)
 assert(spawned==1 and objects[1]:get_pos().x>95)
 clear=false; step(0.7); assert(not objects[1]:get_pos())

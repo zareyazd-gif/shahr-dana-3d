@@ -31,6 +31,11 @@ function M.install(mt, open)
             if clear_at(q) then return q end
         end
     end
+    local function interact(self, player)
+        if player and player:is_player() and player:get_player_name()==self.owner then
+            open(player)
+        end
+    end
     mt.register_entity(id, {
         initial_properties = {
             physical=false, collide_with_objects=false, pointable=true,
@@ -44,12 +49,11 @@ function M.install(mt, open)
             self.owner=owner
             if owner=="" or not mt.get_player_by_name(owner) then self.object:remove() end
         end,
-        on_rightclick=function(self, player)
-            if player and player:is_player() and player:get_player_name()==self.owner then
-                open(player)
-            end
+        on_rightclick=interact,
+        on_punch=function(self, player)
+            interact(self, player)
+            return true
         end,
-        on_punch=function() return true end,
     })
     mt.register_globalstep(function(dt)
         elapsed=elapsed+dt

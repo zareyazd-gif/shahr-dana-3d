@@ -194,7 +194,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 10'))
+          p.write_text(s.replace(a,a+' + 11'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua
@@ -210,7 +210,7 @@ jobs:
           import hashlib
           engine=Path('engine')
           game=engine/'games/glitch'
-          for rel in ('sounds/dana_guide_fa.ogg','sounds/dana_quran_fatiha.ogg','sounds/dana_quran_ikhlas.ogg','textures/dana_robot_face.png','questions.json','DANA-FONT-LICENSE.txt'):
+          for rel in ('sounds/dana_guide_fa.ogg','sounds/dana_praise_1.ogg','sounds/dana_praise_2.ogg','sounds/dana_praise_3.ogg','sounds/dana_forest_birds.ogg','NATURE-AUDIO.md','sounds/dana_quran_fatiha.ogg','sounds/dana_quran_ikhlas.ogg','textures/dana_robot_face.png','questions.json','DANA-FONT-LICENSE.txt'):
               assert (game/'mods/dana_education'/rel).stat().st_size>0,rel
           assert len(list(game.glob('mods/*/locale/*.fa.tr')))==13
           assert 'dana_rtl' in (engine/'src/CMakeLists.txt').read_text()

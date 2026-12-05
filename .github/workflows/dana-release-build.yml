@@ -197,7 +197,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 13'))
+          p.write_text(s.replace(a,a+' + 14'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua

@@ -87,13 +87,13 @@ for i in $(seq 1 200); do
         xdotool keyup space
         touch "$world/dana-jump-key-sent"
     fi
-    for attempt in first second; do
-        if [ -f "$world/dana-gate-$attempt-ready" ] && [ ! -f "$world/dana-gate-$attempt-key-sent" ]; then
+    for attempt in gate-one-blocked gate-one-pass gate-two-blocked gate-two-pass; do
+        if [ -f "$world/dana-$attempt-ready" ] && [ ! -f "$world/dana-$attempt-key-sent" ]; then
             find_window
             xdotool keydown e
             sleep 1.35
             xdotool keyup e
-            touch "$world/dana-gate-$attempt-key-sent"
+            touch "$world/dana-$attempt-key-sent"
         fi
     done
     for scene in forest mountains; do
@@ -114,8 +114,10 @@ for step in $(seq 1 7); do test -s "$proof/intro-$step.png"; done
 test -f "$world/dana-question-emitted"
 test -s "$proof/question.png"
 test -s "$proof/guide.png"
-test -f "$world/dana-gate-blocked"
-test -f "$world/dana-gate-passed"
+for gate in one two; do
+    test -f "$world/dana-gate-$gate-blocked"
+    test -f "$world/dana-gate-$gate-passed"
+done
 test -s "$proof/forest.png"
 test -s "$proof/mountains.png"
 # Keep the world and reopen it in a fresh client process.

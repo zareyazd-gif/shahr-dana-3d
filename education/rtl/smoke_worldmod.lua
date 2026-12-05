@@ -7,17 +7,16 @@ local function marker(s)
 end
 
 local practice_form
-local function test_gateway(player)
+local function test_gateway(player, level, gate, destination, first, last, tag, done)
     local name=player:get_player_name()
-    local level="void"
     assert(glitch_levels.get_current_level(player)==level)
     local origin=glitch_levels.get_level_bounds(level)
     local schematic=assert(mt.read_schematic(
-        mt.get_modpath("glitch_levels").."/schems/glitch_levels_void.mts",
+        mt.get_modpath("glitch_levels").."/schems/glitch_levels_"..level..".mts",
         {write_yslice_prob="none"}))
     local position
     for index,node in ipairs(schematic.data) do
-        if node.name=="glitch_nodes:gateway" and node.param2==0 then
+        if node.name=="glitch_nodes:gateway" and node.param2==gate then
             local offset=index-1
             local size=schematic.size
             position=vector.add(origin,{
@@ -28,7 +27,7 @@ local function test_gateway(player)
             break
         end
     end
-    assert(position,"first physical gate not found")
+    assert(position,"physical gate not found: "..level)
     local node_pos=vector.subtract(position,{x=0,y=1,z=0})
     mt.load_area(node_pos,position)
     assert(mt.get_node(node_pos).name=="glitch_nodes:gateway","original gate node is missing")
@@ -38,11 +37,11 @@ local function test_gateway(player)
         mt.close_formspec(name,"")
         player:set_pos(position)
         local on_gate,number=glitch_levels.is_on_gateway(player)
-        assert(on_gate and number==0,"not on the original gate")
+        assert(on_gate and number==gate,"not on the original gate")
     end
     stand_at_gate()
     practice_form=nil
-    marker("dana-gate-first-ready")
+    marker("dana-"..tag.."-blocked-ready")
 
     local function wait_for(check, done, remaining, failure)
         if check() then done(); return end
@@ -51,7 +50,8 @@ local function test_gateway(player)
     end
     wait_for(function() return practice_form~=nil end,function()
         assert(glitch_levels.get_current_level(player)==level,"unfinished player passed the gate")
-        marker("dana-gate-blocked")
+        assert(practice_form:find(":"..first..":",1,true),"wrong starting question")
+        marker("dana-"..tag.."-blocked")
         local file=assert(io.open(mt.get_modpath("dana_education").."/questions.json","rb"))
         local questions=assert(mt.parse_json(file:read("*a")))
         file:close()
@@ -64,33 +64,38 @@ local function test_gateway(player)
             end
             assert(dana_education.get_progress(player).answered==index,"answer not stored")
         end
-        for index=1,20 do
+        for index=first,last do
             answer(index)
-            if index%3==0 and index<20 then
+            if (index-first+1)%3==0 and index<last then
                 assert(not practice_form,"batch did not stop at three")
-                assert(not dana_education.can_use_pilot_gate(player,level,0),"gate allowed incomplete work")
+                assert(not dana_education.can_use_pilot_gate(player,level,gate),"gate allowed incomplete work")
                 assert(practice_form,"next batch did not open")
             end
         end
-        assert(dana_education.can_use_pilot_gate(player,level,0),"completed learner was blocked")
+        assert(dana_education.can_use_pilot_gate(player,level,gate),"completed learner was blocked")
         stand_at_gate()
-        marker("dana-gate-second-ready")
-        wait_for(function() return glitch_levels.get_current_level(player)=="hub" end,function()
-            marker("dana-gate-passed")
-            practice_form=nil
-            assert(dana_education.can_use_pilot_gate(player,"hub",5),"return gate was changed")
-            assert(not dana_education.can_use_pilot_gate(player,"hub",3),"second gate let unfinished work through")
-            assert(practice_form and practice_form:match(":21:"),"second stage did not resume at question 21")
-            marker("dana-stage-two-start")
-            local function view(texture, tag)
-                assert(player:get_sky(true).textures[3]==texture,"expected backdrop missing")
-                mt.close_formspec(name,"")
-                player:set_look_vertical(-0.07)
-                mt.after(1,marker,tag)
-            end
-            view("dana_scenery_forest.png","dana-forest-ready")
-            mt.after(5,function()
-                -- This test checks the mountain rendering without traversing unrelated levels.
+        marker("dana-"..tag.."-pass-ready")
+        wait_for(function() return glitch_levels.get_current_level(player)==destination end,function()
+            marker("dana-"..tag.."-passed")
+            done()
+        end,48,"physical gate did not send the completed learner to "..destination)
+    end,48,"physical gate did not offer the pending questions")
+end
+
+local function test_route(player)
+    local name=player:get_player_name()
+    local function view(texture, tag)
+        assert(player:get_sky(true).textures[3]==texture,"expected backdrop missing")
+        mt.close_formspec(name,"")
+        player:set_look_vertical(-0.07)
+        mt.after(1,marker,tag)
+    end
+    test_gateway(player,"void",0,"hub",1,20,"gate-one",function()
+        assert(dana_education.can_use_pilot_gate(player,"hub",5),"return gate was changed")
+        view("dana_scenery_forest.png","dana-forest-ready")
+        mt.after(5,function()
+            test_gateway(player,"hub",3,"powerslide_temple",21,40,"gate-two",function()
+                -- This test checks mountain rendering without traversing unrelated levels.
                 glitch_levels.move_to_level(player,"farlands",2)
                 view("dana_scenery_mountains.png","dana-mountains-ready")
                 mt.after(5,function()
@@ -98,8 +103,8 @@ local function test_gateway(player)
                     mt.request_shutdown("Dana desktop smoke completed",false,0)
                 end)
             end)
-        end,48,"physical gate did not send the completed learner to the hub")
-    end,48,"physical gate did not offer the pending questions")
+        end)
+    end)
 end
 
 -- CI-only measurement of actual player motion from client keyboard input.
@@ -135,7 +140,7 @@ local function test_jump(name)
                 f:write(("initial_y=%.4f\npeak_y=%.4f\nlanded_y=%.4f\n"):format(base.y,max_y,pos.y))
                 f:close()
                 marker("dana-jump-motion-pass")
-                test_gateway(player)
+                test_route(player)
                 return
             end
         end
@@ -232,7 +237,7 @@ mt.register_on_joinplayer(function(p)
     if proof then
         proof:close()
         mt.after(2,function()
-            assert(dana_education.get_progress(p).answered==20,"saved answers lost after client restart")
+            assert(dana_education.get_progress(p).answered==40,"saved answers lost after client restart")
             marker("dana-restart-progress-pass")
             mt.request_shutdown("Dana save/reload smoke completed",false,0)
         end)

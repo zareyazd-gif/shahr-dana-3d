@@ -59,9 +59,65 @@ def apply(game):
         png(textures / f"dana_scenery_{name}.png", [color * SIZE] * SIZE)
 
     sky = game / "mods/glitch_sky/init.lua"
+    source = sky.read_text(encoding="utf-8")
+    anchor = "glitch_sky.set_sky = function(player, skyname)"
+    assert source.count(anchor) == 1
+    source = source.replace(anchor, "local show_scenery\n" + anchor, 1)
+    anchor = "\tlocal sky = skies[skyname]"
+    assert source.count(anchor) == 1
+    sky.write_text(source.replace(anchor,
+        "\tshow_scenery(player, skyname)\n" + anchor, 1), encoding="utf-8")
     with sky.open("a", encoding="utf-8") as file:
         file.write("""
--- A visual backdrop only. The level map and its lighting ratio are independent.
+-- Keep a scenic view visible in enclosed sectors, without touching map nodes.
+local views, pending = {}, {}
+local entity_id = "glitch_sky:dana_view"
+minetest.register_entity(entity_id, {
+    initial_properties = {
+        visual = "upright_sprite",
+        textures = {"dana_scenery_forest.png", "dana_scenery_forest.png"},
+        physical = false, collide_with_objects = false, pointable = false,
+        static_save = false, glow = 8,
+    },
+})
+local function clear_view(name)
+    pending[name] = nil
+    if views[name] then views[name]:remove(); views[name] = nil end
+end
+minetest.register_on_leaveplayer(function(player)
+    clear_view(player:get_player_name())
+end)
+show_scenery = function(player, skyname)
+    local name = player:get_player_name()
+    clear_view(name)
+    if skyname ~= "dana_forest" and skyname ~= "dana_mountains" then return end
+    local ticket = {}
+    pending[name] = ticket
+    minetest.after(0.6,function()
+        if pending[name] ~= ticket or minetest.get_player_by_name(name) ~= player then return end
+        local pos = player:get_pos()
+        if not pos then return end
+        local eye = vector.add(pos,vector.new(0,player:get_properties().eye_height or 1.625,0))
+        local yaw = player:get_look_horizontal() + 0.25
+        local dir = vector.new(-math.sin(yaw),0,math.cos(yaw))
+        local target = vector.add(eye,vector.multiply(dir,18))
+        local hit = minetest.raycast(eye,target,false,false):next()
+        if not hit then return end
+        local distance = vector.distance(hit.intersection_point,eye)
+        -- A distant wall still leaves room for a view; keep it clear of the wall.
+        if distance < 0.9 then return end
+        local view_pos = vector.add(eye,vector.multiply(dir,distance-0.18))
+        local object = minetest.add_entity(view_pos,entity_id)
+        if not object then return end
+        local texture = skyname:gsub("^dana_","dana_scenery_")..".png"
+        object:set_properties({textures={texture,texture},
+            visual_size={x=math.min(5,distance*0.52),y=math.min(3,distance*0.34)}})
+        object:set_yaw(yaw)
+        views[name] = object
+    end)
+end
+
+-- Preserve the outdoor sky when the sector has a clear sightline.
 for _, name in ipairs({"forest", "mountains"}) do
     local side = "dana_scenery_"..name..".png"
     glitch_sky.register_sky("dana_"..name, {

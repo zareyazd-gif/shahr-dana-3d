@@ -118,4 +118,7 @@ test -f "$world/dana-gate-blocked"
 test -f "$world/dana-gate-passed"
 test -s "$proof/forest.png"
 test -s "$proof/mountains.png"
+# Keep the world and reopen it in a fresh client process.
+timeout 45 "$engine/bin/luanti" --config "$world/client.conf" --go --world "$world" --gameid glitch --logfile "$proof/restart.log" >"$proof/restart-console.log" 2>&1
+test -f "$world/dana-restart-progress-pass"
 echo "PASS: actual Glitch singleplayer, robot entity, real keyboard jump and landing, seven natural intro UI steps, actual question and guide formspec; screenshots need visual review."

@@ -223,6 +223,16 @@ local function check(name,attempt)
     mt.after(1,verify_intro,1)
 end
 mt.register_on_joinplayer(function(p)
+    local proof=io.open(mt.get_worldpath().."/dana-smoke-pass","r")
+    if proof then
+        proof:close()
+        mt.after(2,function()
+            assert(dana_education.get_progress(p).answered==20,"saved answers lost after client restart")
+            marker("dana-restart-progress-pass")
+            mt.request_shutdown("Dana save/reload smoke completed",false,0)
+        end)
+        return
+    end
     -- Real GUI walkthrough in a disposable local world.
     mt.after(8,check,p:get_player_name(),1)
 end)

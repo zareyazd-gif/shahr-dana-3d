@@ -28,13 +28,20 @@ local function reward_key(kind, id)
     if not event_titles[kind] or type(id) ~= "string" or #id > 80 or not id:match("^[a-zA-Z0-9_%-]+$") then return nil end
     return "dana_education:reward:" .. kind .. ":" .. id
 end
+local pilot_limit, pilot_batch = 20, 3
+local function pilot_active(player)
+    return mt.is_singleplayer and mt.is_singleplayer() and glitch_levels
+        and type(glitch_levels.get_current_level) == "function"
+        and glitch_levels.get_current_level(player) == "void"
+        and player:get_meta():get_int("dana_education:next") <= pilot_limit
+end
 local serial = 0
 local formname = "dana_education:practice"
 local function esc(value)
     return mt.formspec_escape(dana_ui.fa_digits(value))
 end
 local reminders = dofile(modpath .. "/prayer_reminder.lua")
-local function draw(player, message)
+local function draw(player, message, batch)
     local name = player:get_player_name()
     local meta = player:get_meta()
     local challenge = challenges[name]
@@ -53,9 +60,9 @@ local function draw(player, message)
     local q = questions[i]
     serial = serial + 1
     local token = i .. ":" .. serial
-    sessions[name] = {index = i, token = token}
+    sessions[name] = {index = i, token = token, batch = batch}
     local form = "formspec_version[4]size[12,9]box[0.35,0.28;11.3,0.65;#25495F]label[0.65,0.62;" ..
-        esc(challenge and challenge.kind == "round" and ("چالش شخصی | " .. challenge.step .. " از " .. math.min(5,#questions)) or ((challenge and event_titles[challenge.kind] or "دانا | تمرین") .. " " .. i .. " از " .. #questions)) ..
+        esc(challenge and challenge.kind == "round" and ("چالش شخصی | " .. challenge.step .. " از " .. math.min(5,#questions)) or ((challenge and event_titles[challenge.kind] or "دانا | تمرین") .. " " .. i .. " از " .. (batch and pilot_limit or #questions))) ..
         "]box[0.45,1.05;11.1,1.75;#203B50]textarea[0.7,1.18;10.6,1.45;;;" .. esc(q.prompt) .. "]"
     for j = 1, 4 do
         form = form .. "button[" .. (0.65 + ((j-1)%2)*5.45) .. "," ..
@@ -69,7 +76,7 @@ local function open_practice(player)
     if not player or not player.get_player_name then return false end
     if dana_education and dana_education.clear_menu then dana_education.clear_menu(player) end
     challenges[player:get_player_name()] = nil
-    draw(player)
+    draw(player, nil, pilot_active(player) and pilot_batch or nil)
     return true
 end
 dana_education = {
@@ -80,6 +87,15 @@ dana_education = {
                 total = #questions, points = meta:get_int("dana_education:points")}
     end,
 }
+-- The first real gate still requires the original collected electrons.
+-- If the profile has not finished its pilot questions, offer a short batch.
+function dana_education.can_use_pilot_gate(player, level, gate)
+    if level ~= "void" or gate ~= 0 or not pilot_active(player) then return true end
+    local current = sessions[player:get_player_name()]
+    if not current or not current.batch then open_practice(player) end
+    return false
+end
+
 -- Called by the audited upstream opening-dialogue completion adapter only.
 -- Never use a join timer: it can cover dialogue or a returning player's UI.
 function dana_education.on_intro_completed(player)
@@ -508,10 +524,23 @@ mt.register_on_player_receive_fields(function(player, form, fields)
                 "]textarea[0.6,2;9.8,2;;;" .. esc(q.explanation) ..
                 "]button_exit[3,4.8;5,1;close;بازگشت]")
         else
-            draw(player, "آفرین! " .. q.explanation)
+            if session.batch and (session.batch == 1 or i == pilot_limit) then
+                sessions[name] = nil
+                local message = i == pilot_limit and "آفرین عزیزم! حالا به دروازه برگرد." or
+                    "آفرین عزیزم! می‌تونی به بازی برگردی و بعد دوباره روی من بزنی."
+                show_form(name,formname,
+                    "formspec_version[4]size[11,6.5]textarea[0.6,0.8;9.8,1.3;;;" .. esc(message) ..
+                    "]textarea[0.6,2.4;9.8,1.5;;;" .. esc(q.explanation) ..
+                    "]button_exit[3,4.8;5,1;close;برگشت به بازی]")
+            else
+                draw(player, "آفرین! " .. q.explanation, session.batch and session.batch - 1)
+            end
         end
     else
-        draw(player, "دوباره امتحان کن. به گزینه‌ها دقت کن.")
+        if session.batch then guide_audio.play(name, "dana_retry") end
+        local message = session.batch and "اشکالی نداره عزیزم. بیا یک بار دیگه امتحان کنیم." or
+            "دوباره امتحان کن. به گزینه‌ها دقت کن."
+        draw(player, message, session.batch)
     end
     return true
 end)

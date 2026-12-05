@@ -1,9 +1,9 @@
-"""Apply narrowly scoped, optional education notifications to pinned Glitch source."""
+"""Connect educational events and the first-gate pilot to pinned Glitch."""
 import sys
 from pathlib import Path
 
 # Only verified anchors from the pinned upstream audit. No change to original
-# collision, rewards, teleport, required electrons or restart decisions.
+# collision, rewards, required electrons or restart decisions.
 def hook(kind, expression, indent):
     return (
         indent + "-- Optional Dana event; never block original gameplay.\n"
@@ -45,7 +45,16 @@ def apply(root):
             continue
         if "Optional Dana event;" in text or text.count(anchor) != 1:
             raise ValueError(f"Unexpected or already patched upstream structure: {rel}")
-        planned.append((path, text.replace(anchor,replacement,1)))
+        updated = text.replace(anchor,replacement,1)
+        if rel == "mods/glitch_levels/gateways.lua":
+            gate = "\t\t\t\t\tif can_use then\n"
+            assert updated.count(gate) == 1
+            updated = updated.replace(gate,
+                "\t\t\t\t\tif can_use and dana_education and dana_education.can_use_pilot_gate and " +
+                "not dana_education.can_use_pilot_gate(player, current_level, gateway_no) then\n" +
+                "\t\t\t\t\t\t-- Dana is showing the remaining questions.\n" +
+                "\t\t\t\t\telseif can_use then\n", 1)
+        planned.append((path, updated))
     for path,text in planned:
         path.write_text(text,encoding="utf-8")
         print(path.relative_to(root))

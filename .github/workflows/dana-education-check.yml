@@ -70,6 +70,7 @@ jobs:
             education/mods/dana_education/sounds/dana_guide_fa.ogg
             education/mods/dana_education/sounds/dana_praise_*.ogg
             education/mods/dana_education/sounds/dana_intro_*.ogg
+            education/mods/dana_education/sounds/dana_retry.ogg
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -177,4 +178,27 @@ jobs:
           assert(dana_education.get_progress(player).answered == #q)
           assert(dana_education.get_progress(player).points == #q)
           print("PASS: wrong answer, correct answers, stale submissions, rejoin and bank completion")
+          leave(player)
+          values = {}
+          minetest.is_singleplayer = function() return true end
+          glitch_levels = {get_current_level=function() return "void" end}
+          assert(dana_education.can_use_pilot_gate(player,"hub",0))
+          assert(dana_education.can_use_pilot_gate(player,"void",1))
+          assert(not dana_education.can_use_pilot_gate(player,"void",0))
+          local batch = form
+          assert(not dana_education.can_use_pilot_gate(player,"void",0) and form==batch)
+          local wrong = q[1].correct % 4 + 1
+          receive(player,form,{["a"..wrong]=true})
+          assert(praises[#praises]=="dana_retry" and dana_education.get_progress(player).answered==0)
+          for i=1,20 do
+            assert(form:match("^dana_education:practice:"))
+            receive(player,form,{["a"..q[i].correct]=true})
+            assert(dana_education.get_progress(player).answered==i)
+            if i%3==0 or i==20 then
+              assert(form=="dana_education:practice")
+              leave(player)
+              assert(dana_education.can_use_pilot_gate(player,"void",0)==(i==20))
+            end
+          end
+          print("PASS: first gate, short batches, retry voice, resume and final unlock")
           LUA

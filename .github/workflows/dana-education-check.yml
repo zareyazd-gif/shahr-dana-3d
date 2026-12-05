@@ -181,7 +181,8 @@ jobs:
           leave(player)
           values = {}
           minetest.is_singleplayer = function() return true end
-          glitch_levels = {get_current_level=function() return "void" end}
+          local level = "void"
+          glitch_levels = {get_current_level=function() return level end}
           assert(dana_education.can_use_pilot_gate(player,"hub",0))
           assert(dana_education.can_use_pilot_gate(player,"void",1))
           assert(not dana_education.can_use_pilot_gate(player,"void",0))
@@ -201,4 +202,19 @@ jobs:
             end
           end
           print("PASS: first gate, short batches, retry voice, resume and final unlock")
+          level = "hub"
+          assert(dana_education.can_use_pilot_gate(player,"hub",5))
+          assert(not dana_education.can_use_pilot_gate(player,"hub",3))
+          assert(body:find(ui.fa_digits(q[21].prompt),1,true))
+          for i=21,40 do
+            assert(form:match("^dana_education:practice:"))
+            receive(player,form,{["a"..q[i].correct]=true})
+            assert(dana_education.get_progress(player).answered==i)
+            if (i-20)%3==0 or i==40 then
+              leave(player)
+              assert(dana_education.can_use_pilot_gate(player,"hub",3)==(i==40))
+            end
+          end
+          assert(dana_education.can_use_pilot_gate(player,"hub",3))
+          print("PASS: second gateway, new questions, saved cursor and unrelated exits")
           LUA

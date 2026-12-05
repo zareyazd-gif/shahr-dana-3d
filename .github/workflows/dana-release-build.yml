@@ -1,7 +1,7 @@
 name: Dana verified ARM64 test APK
 on:
   push:
-    branches: [main]
+    branches: [main, dana-scenery]
     paths:
       - '.github/dana-test-release-approval.json'
   workflow_dispatch:
@@ -43,7 +43,10 @@ jobs:
           VISUAL_REVIEW: ${{ inputs.visual_review }}
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/main
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/dana-scenery) ;;
+            *) exit 1 ;;
+          esac
           approved_sha="$GITHUB_SHA"
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             approval=".github/dana-test-release-approval.json"
@@ -63,7 +66,7 @@ jobs:
             workflow="${item#*:}"
             [[ "$id" =~ ^[0-9]+$ ]]
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" > "proof/gate-$id.json"
-            jq -e --arg sha "$approved_sha" --arg path ".github/workflows/$workflow" '.status=="completed" and .conclusion=="success" and .head_sha==$sha and .head_branch=="main" and .path==$path' "proof/gate-$id.json" >/dev/null
+            jq -e --arg sha "$approved_sha" --arg branch "$GITHUB_REF_NAME" --arg path ".github/workflows/$workflow" '.status=="completed" and .conclusion=="success" and .head_sha==$sha and .head_branch==$branch and .path==$path' "proof/gate-$id.json" >/dev/null
           done
           printf '%s\n' "$approved_sha" > proof/accepted-source-commit.txt
       - name: Fetch exact original sources
@@ -194,7 +197,7 @@ jobs:
           s=p.read_text()
           a='versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+' + 12'))
+          p.write_text(s.replace(a,a+' + 13'))
           PY
           cp education/launcher/tab_dana.lua engine/builtin/mainmenu/
           luac5.1 -p engine/builtin/mainmenu/tab_dana.lua
@@ -210,7 +213,7 @@ jobs:
           import hashlib
           engine=Path('engine')
           game=engine/'games/glitch'
-          for rel in (*(f'sounds/dana_intro_{i}.ogg' for i in range(1,8)), 'sounds/dana_guide_fa.ogg','sounds/dana_praise_1.ogg','sounds/dana_praise_2.ogg','sounds/dana_praise_3.ogg','sounds/dana_forest_birds.ogg','NATURE-AUDIO.md','sounds/dana_quran_fatiha.ogg','sounds/dana_quran_ikhlas.ogg','textures/dana_robot_face.png','questions.json','DANA-FONT-LICENSE.txt'):
+          for rel in (*(f'sounds/dana_intro_{i}.ogg' for i in range(1,8)), 'sounds/dana_guide_fa.ogg','sounds/dana_retry.ogg','sounds/dana_praise_1.ogg','sounds/dana_praise_2.ogg','sounds/dana_praise_3.ogg','sounds/dana_forest_birds.ogg','NATURE-AUDIO.md','sounds/dana_quran_fatiha.ogg','sounds/dana_quran_ikhlas.ogg','textures/dana_robot_face.png','questions.json','DANA-FONT-LICENSE.txt'):
               assert (game/'mods/dana_education'/rel).stat().st_size>0,rel
           assert len(list(game.glob('mods/*/locale/*.fa.tr')))==13
           assert 'dana_rtl' in (engine/'src/CMakeLists.txt').read_text()

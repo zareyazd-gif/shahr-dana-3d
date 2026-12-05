@@ -48,6 +48,18 @@ def landscape(x, y, mountains):
     return color
 
 
+def framed_pixel(col, row, mountains):
+    margin = min(col, row, SIZE - 1 - col, SIZE - 1 - row)
+    if margin < 3:
+        return (21, 43, 62)
+    if margin < 7:
+        return (68, 154, 168)
+    if margin < 9:
+        return (255, 215, 121)
+    span = SIZE - 19
+    return landscape((col - 9) / span, (row - 9) / span, mountains)
+
+
 def apply(game):
     textures = game / "mods/glitch_sky/textures"
     for name in ("forest", "mountains"):
@@ -55,6 +67,10 @@ def apply(game):
                  for channel in landscape(col / (SIZE - 1), row / (SIZE - 1),
                                           name == "mountains")] for row in range(SIZE))
         png(textures / f"dana_scenery_{name}.png", rows)
+        framed = ([channel for col in range(SIZE)
+                   for channel in framed_pixel(col, row, name == "mountains")]
+                  for row in range(SIZE))
+        png(textures / f"dana_scenery_{name}_frame.png", framed)
     for name, color in (("sky", SKY), ("ground", GROUND)):
         png(textures / f"dana_scenery_{name}.png", [color * SIZE] * SIZE)
 
@@ -109,7 +125,7 @@ show_scenery = function(player, skyname)
         local view_pos = vector.add(eye,vector.multiply(dir,distance-0.18))
         local object = minetest.add_entity(view_pos,entity_id)
         if not object then return end
-        local texture = skyname:gsub("^dana_","dana_scenery_")..".png"
+        local texture = skyname:gsub("^dana_","dana_scenery_").."_frame.png"
         object:set_properties({textures={texture,texture},
             visual_size={x=math.min(5,distance*0.52),y=math.min(3,distance*0.34)}})
         object:set_yaw(yaw)

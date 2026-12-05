@@ -5,6 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from patch_glitch_events import apply as events
 from patch_dana_play import apply as play
 from patch_glitch_locale import apply as locale
+from rtl.dana_scenery import apply as scenery
 engine=Path(sys.argv[1])
 game=engine/"games/glitch"
 events(game); play(game); locale(game)
@@ -29,3 +30,5 @@ source, count = re.subn(r'glitch_ambience_visager_[a-z_]+_loop', 'dana_forest_bi
                         ambience.read_text(encoding="utf-8"))
 assert count == 4, count
 ambience.write_text(source, encoding="utf-8")
+
+scenery(game)

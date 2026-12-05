@@ -32,11 +32,12 @@ enable_sound = false
 enable_clouds = false
 enable_particles = false
 keymap_jump = SYSTEM_SCANCODE_44
+keymap_aux1 = KEY_KEY_E
 free_move = false
 fast_move = false
 EOF
 export LIBGL_ALWAYS_SOFTWARE=true
-timeout 165 "$engine/bin/luanti" --config "$world/client.conf" --go --world "$world" --gameid glitch --logfile "$proof/game.log" >"$proof/console.log" 2>&1 &
+timeout 215 "$engine/bin/luanti" --config "$world/client.conf" --go --world "$world" --gameid glitch --logfile "$proof/game.log" >"$proof/console.log" 2>&1 &
 pid=$!
 find_window() {
     # The client window title can be the game name or a localized title.
@@ -61,7 +62,7 @@ find_window() {
     xdotool getwindowname "$win" >>"$proof/jump-window-diagnostics.txt" || true
     xdotool windowfocus --sync "$win"
 }
-for i in $(seq 1 155); do
+for i in $(seq 1 200); do
     for step in $(seq 1 7); do
         if [ -f "$world/dana-intro-step-$step" ] && [ ! -f "$world/dana-intro-click-$step" ]; then
             find_window
@@ -86,6 +87,20 @@ for i in $(seq 1 155); do
         xdotool keyup space
         touch "$world/dana-jump-key-sent"
     fi
+    for attempt in first second; do
+        if [ -f "$world/dana-gate-$attempt-ready" ] && [ ! -f "$world/dana-gate-$attempt-key-sent" ]; then
+            find_window
+            xdotool keydown e
+            sleep 1.35
+            xdotool keyup e
+            touch "$world/dana-gate-$attempt-key-sent"
+        fi
+    done
+    for scene in forest mountains; do
+        if [ -f "$world/dana-$scene-ready" ] && [ ! -f "$proof/$scene.png" ]; then
+            import -window root "$proof/$scene.png"
+        fi
+    done
     if ! kill -0 "$pid" 2>/dev/null; then break; fi
     sleep 1
 done
@@ -99,4 +114,8 @@ for step in $(seq 1 7); do test -s "$proof/intro-$step.png"; done
 test -f "$world/dana-question-emitted"
 test -s "$proof/question.png"
 test -s "$proof/guide.png"
+test -f "$world/dana-gate-blocked"
+test -f "$world/dana-gate-passed"
+test -s "$proof/forest.png"
+test -s "$proof/mountains.png"
 echo "PASS: actual Glitch singleplayer, robot entity, real keyboard jump and landing, seven natural intro UI steps, actual question and guide formspec; screenshots need visual review."

@@ -6,6 +6,97 @@ local function marker(s)
     f:close()
 end
 
+local practice_form
+local function test_gateway(player)
+    local name=player:get_player_name()
+    local level="void"
+    assert(glitch_levels.get_current_level(player)==level)
+    local origin=glitch_levels.get_level_bounds(level)
+    local schematic=assert(mt.read_schematic(
+        mt.get_modpath("glitch_levels").."/schems/glitch_levels_void.mts",
+        {write_yslice_prob="none"}))
+    local position
+    for index,node in ipairs(schematic.data) do
+        if node.name=="glitch_nodes:gateway" and node.param2==0 then
+            local offset=index-1
+            local size=schematic.size
+            position=vector.add(origin,{
+                x=offset%size.x,
+                y=math.floor(offset/size.x)%size.y+1,
+                z=math.floor(offset/(size.x*size.y)),
+            })
+            break
+        end
+    end
+    assert(position,"first physical gate not found")
+    local node_pos=vector.subtract(position,{x=0,y=1,z=0})
+    mt.load_area(node_pos,position)
+    assert(mt.get_node(node_pos).name=="glitch_nodes:gateway","original gate node is missing")
+    -- Only the disposable test world skips collecting the existing electrons.
+    assert(mt.registered_chatcommands.unlock_gateways.func(name,"on"))
+    local function stand_at_gate()
+        mt.close_formspec(name,"")
+        player:set_pos(position)
+        local on_gate,number=glitch_levels.is_on_gateway(player)
+        assert(on_gate and number==0,"not on the original gate")
+    end
+    stand_at_gate()
+    practice_form=nil
+    marker("dana-gate-first-ready")
+
+    local function wait_for(check, done, remaining, failure)
+        if check() then done(); return end
+        assert(remaining>0,failure)
+        mt.after(0.25,wait_for,check,done,remaining-1,failure)
+    end
+    wait_for(function() return practice_form~=nil end,function()
+        assert(glitch_levels.get_current_level(player)==level,"unfinished player passed the gate")
+        marker("dana-gate-blocked")
+        local file=assert(io.open(mt.get_modpath("dana_education").."/questions.json","rb"))
+        local questions=assert(mt.parse_json(file:read("*a")))
+        file:close()
+        local callbacks=mt.registered_on_player_receive_fields
+        local function answer(index)
+            local form=assert(practice_form)
+            practice_form=nil
+            for _,receive in ipairs(callbacks) do
+                if receive(player,form,{["a"..questions[index].correct]=true}) then break end
+            end
+            assert(dana_education.get_progress(player).answered==index,"answer not stored")
+        end
+        for index=1,20 do
+            answer(index)
+            if index%3==0 and index<20 then
+                assert(not practice_form,"batch did not stop at three")
+                assert(not dana_education.can_use_pilot_gate(player,level,0),"gate allowed incomplete work")
+                assert(practice_form,"next batch did not open")
+            end
+        end
+        assert(dana_education.can_use_pilot_gate(player,level,0),"completed learner was blocked")
+        stand_at_gate()
+        marker("dana-gate-second-ready")
+        wait_for(function() return glitch_levels.get_current_level(player)=="hub" end,function()
+            marker("dana-gate-passed")
+            local function view(texture, tag)
+                assert(player:get_sky(true).textures[3]==texture,"expected backdrop missing")
+                mt.close_formspec(name,"")
+                player:set_look_vertical(-0.07)
+                mt.after(1,marker,tag)
+            end
+            view("dana_scenery_forest.png","dana-forest-ready")
+            mt.after(5,function()
+                -- This test checks the mountain rendering without traversing unrelated levels.
+                glitch_levels.move_to_level(player,"farlands",2)
+                view("dana_scenery_mountains.png","dana-mountains-ready")
+                mt.after(5,function()
+                    marker("dana-smoke-pass")
+                    mt.request_shutdown("Dana desktop smoke completed",false,0)
+                end)
+            end)
+        end,48,"physical gate did not send the completed learner to the hub")
+    end,48,"physical gate did not offer the pending questions")
+end
+
 -- CI-only measurement of actual player motion from client keyboard input.
 -- Use the original start area; no teleport, velocity or physics override.
 local function test_jump(name)
@@ -39,8 +130,7 @@ local function test_jump(name)
                 f:write(("initial_y=%.4f\npeak_y=%.4f\nlanded_y=%.4f\n"):format(base.y,max_y,pos.y))
                 f:close()
                 marker("dana-jump-motion-pass")
-                marker("dana-smoke-pass")
-                mt.request_shutdown("Dana desktop smoke completed",false,0)
+                test_gateway(player)
                 return
             end
         end
@@ -73,6 +163,7 @@ mt.show_formspec=function(name,form,body)
     elseif form:match("^dana_education:practice:") then
         assert(seen[7],"question shown before natural final speech")
         assert(body:find("no_prepend[]",1,true),"question theme missing")
+        practice_form=form
         marker("dana-question-emitted")
     end
 end
